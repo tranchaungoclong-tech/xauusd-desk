@@ -80,9 +80,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hardRule{border:1px solid #fb718566;background:#fb718512;border-radius:16px;padding:13px;line-height:1.6;color:#fecdd3}
 .hardRule b{color:#fb7185}
 @media(max-width:900px){.learnGrid{grid-template-columns:1fr}}
+
+.tvWrap{position:relative}
+#irisOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none}
+#irisX{position:absolute;top:10px;right:10px;z-index:6;display:none;width:36px;height:36px;border-radius:50%;border:1px solid #fb7185;background:#1a0b12;color:#fb7185;font-size:20px;cursor:pointer}
+.trendBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.trendBar select,.trendBar button{padding:10px 14px;border-radius:12px;border:1px solid #263244;background:#0b1018;color:#e5edf7}
+#drawTrend{background:#f5c542;color:#111;font-weight:800;border:0;cursor:pointer}
+#irisProposal{display:none;border:1px solid #f5c54266;background:#f5c54212;border-radius:14px;padding:12px;line-height:1.6;margin:10px 0}
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand"><div class="mark">IX</div><div><b>IRIS TERMINAL</b><small>XAUUSD · TRENDLINE · DEMO</small></div></div>
-<nav class="nav"><a href="#liveChart">Chart XAUUSD</a><a href="#chart">Vùng giá</a><a href="#scenario">Kịch bản</a><a href="#irisLearn">Iris học</a><a href="#trendDraw">Iris kẻ trend</a><a href="#demo">Lệnh demo</a><a href="#journal">Nhật ký</a><a href="#teachIris">Dạy Iris</a></nav></header>
+<nav class="nav"><a href="#liveChart">Chart XAUUSD</a><a href="#chart">Vùng giá</a><a href="#scenario">Kịch bản</a><a href="#irisLearn">Iris học</a><a href="#demo">Lệnh demo</a><a href="#journal">Nhật ký</a><a href="#teachIris">Dạy Iris</a></nav></header>
 
 
 <section class="panel tvPanel" id="liveChart" aria-label="Chart XAUUSD thật">
@@ -91,7 +99,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button type="button" data-tf="5">5m</button><button type="button" data-tf="15" class="active">15m</button><button type="button" data-tf="60">1h</button><button type="button" data-tf="240">4h</button>
 <button type="button" id="pinBtn" class="active" aria-pressed="true">📌 Chart đang ghim</button>
 </div></div>
-<div id="tvChart"></div>
+<div class="trendBar"><label>Khung Iris kẻ: <select id="trendTf"><option value="5">5m</option><option value="15" selected>15m</option><option value="60">1h</option><option value="240">4h</option></select></label><button type="button" id="drawTrend">✏️ Kẻ trendline</button><span>Iris phán đoán theo khung đã chọn, kẻ thẳng trên chart.</span></div>
+<div id="irisProposal" role="status"></div>
+<div class="tvWrap"><div id="tvChart"></div><canvas id="irisOverlay"></canvas><button type="button" id="irisX" title="Gỡ trendline Iris" aria-label="Gỡ trendline Iris">×</button></div>
 <p class="tvNote">Nến XAUUSD thật từ TradingView (OANDA). Bấm 5m / 15m / 1h / 4h để đổi khung, dùng công cụ vẽ của TradingView để kẻ trendline. Giá có thể chậm khác MT5/Swissquote của Long. Cuộn xuống chart vẫn ghim trên cùng và tự thu nhỏ; bấm “Chart đang ghim” để bỏ ghim.</p>
 </section>
 
@@ -452,54 +462,36 @@ render();
 })();
 </script>
 
-<section class="section" id="trendDraw"><div class="sectionHead"><h2>Iris kẻ trendline dự báo</h2><p>Điểm vào · TP · Take loss (SL) ngay trên chart dự báo</p></div>
-<div style="display:grid;gap:12px">
-<canvas id="trendCanvas" width="1100" height="520" style="width:100%;height:auto;background:#0a0e18;border:1px solid #233;border-radius:14px"></canvas>
-<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
-<label>Hướng <select id="tdDir"><option>SELL</option><option>BUY</option></select></label>
-<label>Entry <input id="tdEntry" type="number" value="3645" step="0.1"></label>
-<label>TP <input id="tdTp" type="number" value="3450" step="0.1"></label>
-<label>Take loss / SL <input id="tdSl" type="number" value="3658" step="0.1"></label>
-<label>Giá hiện tại <input id="tdPrice" type="number" value="3595" step="0.1"></label>
-<button id="tdDraw" type="button">Iris kẻ lại trendline</button>
-<button id="tdSell" type="button">Kịch bản SELL cản 3640–3650</button>
-<button id="tdBuy" type="button">Kịch bản BUY hỗ trợ</button>
-</div>
-<p id="tdInfo" class="warn"></p>
-<p>Luật Iris: HTF kẻ trendline + 2 kịch bản/mốc hủy · 1h vùng giao/retest · 15m/5m từ chối biên hoặc đóng xuyên + retest mới mở demo · TP biên đối diện · SL nhỏ ngoài line · lệnh nhỏ 5m/15m chốt tối nếu lời, lệnh lớn treo 1h/4h/D.</p>
-</div></section>
 <script>
 (function(){
-const c=document.getElementById('trendCanvas'),x=c.getContext('2d');
-function v(id){return parseFloat(document.getElementById(id).value)}
+var plans={
+"5":{label:"5m · lệnh nhỏ short trading, chốt tối nếu lời",entry:3610,tp:3580,sl:3622,why:"Sell biên trên sideway 3580–3610 khi nến 5m từ chối biên, không đuổi giữa biên."},
+"15":{label:"15m · lệnh nhỏ trong ngày, chốt tối nếu lời",entry:3645,tp:3550,sl:3658,why:"Hồi test cản 3640–3650 + nến 15m từ chối cản thì SELL thuận H4."},
+"60":{label:"1h · lệnh lớn treo lâu",entry:3645,tp:3450,sl:3665,why:"Trendline giảm 1h, sell tại cản/retest, TP biên dưới 3450."},
+"240":{label:"4h · lệnh lớn treo lâu",entry:3645,tp:3450,sl:3680,why:"Sell thuận xu hướng H4 tại cản 3640–3650, hủy view nếu đóng trên 3650/thủng 3425 đổi kịch bản."}};
+var cv=document.getElementById("irisOverlay"),xBtn=document.getElementById("irisX"),prop=document.getElementById("irisProposal");
 function draw(){
- const dir=document.getElementById('tdDir').value,entry=v('tdEntry'),tp=v('tdTp'),sl=v('tdSl'),price=v('tdPrice');
- const vals=[entry,tp,sl,price,3580,3610,3640,3650,3425];let min=Math.min(...vals)-30,max=Math.max(...vals)+30;
- const Y=p=>40+(max-p)/(max-min)*440, X=t=>70+t*920;
- x.clearRect(0,0,1100,520);x.fillStyle='#0a0e18';x.fillRect(0,0,1100,520);
- x.strokeStyle='#1e2a3a';x.fillStyle='#8aa';x.font='15px sans-serif';
- for(let i=0;i<=6;i++){let p=min+(max-min)*i/6,y=Y(p);x.beginPath();x.moveTo(70,y);x.lineTo(990,y);x.stroke();x.fillText(p.toFixed(0),12,y+5)}
- // sideway zone
- x.fillStyle='rgba(80,160,255,.13)';x.fillRect(70,Y(3610),920,Y(3580)-Y(3610));x.fillStyle='#9cf';x.fillText('Sideway 3580–3610 WAIT giữa biên',80,Y(3610)-8);
- // resistance zone
- x.fillStyle='rgba(255,80,80,.15)';x.fillRect(70,Y(3650),920,Y(3640)-Y(3650));x.fillStyle='#f99';x.fillText('Cản 3640–3650',80,Y(3650)-8);
- // trendline forecast path
- x.strokeStyle='#00ffb4';x.lineWidth=4;x.beginPath();
- let pts=[[0,price],[.25,3610],[.45,entry],[.7,(entry+tp)/2],[1,tp]];
- pts.forEach((pt,i)=>i?x.lineTo(X(pt[0]),Y(pt[1])):x.moveTo(X(pt[0]),Y(pt[1])));x.stroke();
- // swing trendline
- x.strokeStyle='#ffd166';x.lineWidth=3;x.setLineDash([8,6]);x.beginPath();x.moveTo(X(.1),Y(3650));x.lineTo(X(.9),Y(tp+80));x.stroke();x.setLineDash([]);
- function line(p,color,label){x.strokeStyle=color;x.lineWidth=3;x.beginPath();x.moveTo(70,Y(p));x.lineTo(990,Y(p));x.stroke();x.fillStyle=color;x.font='bold 18px sans-serif';x.fillText(label+' '+p,760,Y(p)-8);x.beginPath();x.arc(X(.45),Y(p),8,0,7);x.fill()}
- line(entry,'#00e5ff','● ENTRY điểm vào');line(tp,'#00ff88','● TP chốt lời');line(sl,'#ff5252','● SL take loss');
- x.fillStyle='#fff';x.font='bold 22px sans-serif';x.fillText('IRIS TRENDLINE '+dir+'  Entry '+entry+' → TP '+tp+'  SL '+sl,80,32);
- const rr=Math.abs(tp-entry)/Math.max(1,Math.abs(sl-entry));
- document.getElementById('tdInfo').textContent=dir+' demo: vào tại '+entry+', TP '+tp+', take loss '+sl+', R:R ≈ 1:'+rr.toFixed(1)+'. Hủy kịch bản nếu đóng nến vượt SL / thủng 3425 (SELL) hoặc mất hỗ trợ (BUY). Chỉ demo.';
+ var tf=document.getElementById("trendTf").value,pl=plans[tf];
+ // đổi chart sang cùng khung
+ document.querySelectorAll("[data-tf]").forEach(function(b){if(b.dataset.tf===tf&&!b.classList.contains("active"))b.click()});
+ var wrap=cv.parentElement,W=wrap.clientWidth,H=wrap.clientHeight,dpr=window.devicePixelRatio||1;
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.display="block";xBtn.style.display="block";
+ var x=cv.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+ var min=3425,max=3700,Y=function(v){return H-(v-min)/(max-min)*H};
+ function hline(v,color,label){x.strokeStyle=color;x.lineWidth=2;x.setLineDash([8,5]);x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.setLineDash([]);x.fillStyle=color;x.font="bold 14px sans-serif";x.fillText(label,12,Y(v)-6)}
+ // trendline chéo dự báo: hồi lên cản rồi giảm về TP
+ x.strokeStyle="#f5c542";x.lineWidth=3;x.beginPath();
+ x.moveTo(W*0.08,Y(3595));x.lineTo(W*0.38,Y(pl.entry));x.lineTo(W*0.55,Y(pl.entry-25));x.lineTo(W*0.92,Y(pl.tp));x.stroke();
+ x.fillStyle="#f5c542";x.beginPath();x.arc(W*0.38,Y(pl.entry),6,0,7);x.fill();
+ x.font="bold 15px sans-serif";x.fillText("Iris trendline "+document.getElementById("trendTf").selectedOptions[0].text,W*0.08,Y(3595)-12);
+ hline(pl.entry,"#38bdf8","ENTRY "+pl.entry);hline(pl.tp,"#34d399","TP "+pl.tp);hline(pl.sl,"#fb7185","SL / take loss "+pl.sl);
+ prop.style.display="block";
+ prop.innerHTML="<b>Iris đề xuất "+pl.label+": SELL demo</b> · Entry <b>"+pl.entry+"</b> · TP <b>"+pl.tp+"</b> · SL/take loss <b>"+pl.sl+"</b><br>"+pl.why+" Bấm dấu × trên chart để gỡ trendline.";
+ cv.dataset.tf=tf;
 }
-document.getElementById('tdDraw').onclick=draw;
-['tdDir','tdEntry','tdTp','tdSl','tdPrice'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
-document.getElementById('tdSell').onclick=()=>{tdDir.value='SELL';tdEntry.value=3645;tdTp.value=3450;tdSl.value=3658;draw()};
-document.getElementById('tdBuy').onclick=()=>{tdDir.value='BUY';tdEntry.value=3585;tdTp.value=3645;tdSl.value=3572;draw()};
-draw();
+document.getElementById("drawTrend").onclick=draw;
+xBtn.onclick=function(){cv.style.display="none";xBtn.style.display="none";prop.style.display="none";var x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height)};
+window.addEventListener("resize",function(){if(cv.style.display==="block")draw()});
 })();
 </script>
 </body></html>
