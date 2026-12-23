@@ -1,0 +1,2 @@
+// Loads the demo panel snippet (HTML) and runs its script.
+fetch('demo-panel-snippet.html').then(function(r){return r.text()}).then(function(h){var d=document.createElement('div');d.innerHTML=h;var ss=Array.prototype.slice.call(d.querySelectorAll('script'));ss.forEach(function(s){s.parentNode.removeChild(s)});document.body.appendChild(d);ss.forEach(function(s){var n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n)})}).catch(function(e){console.error('demo panel',e)});
