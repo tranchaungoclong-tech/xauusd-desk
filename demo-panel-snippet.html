@@ -1,0 +1,113 @@
+<!-- Iris DEMO paper trading: dán toàn bộ khối này ngay trước </body> trong index.html -->
+<style>
+  #demoBox{margin-top:12px;background:#141a22;border:1px solid #6b5420;border-radius:14px;padding:14px 16px}
+  #demoBox h3{font-size:13px;letter-spacing:.1em;color:#e0b13a;margin-bottom:6px}
+  #demoBox .warn2{font-size:12px;color:#b9a56a;line-height:1.5;margin-bottom:10px}
+  #demoBox .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  #demoBox label{font-size:11px;color:#8b97a8}
+  #demoBox input,#demoBox select{width:100%;margin-top:4px;background:#0c1016;color:#e8edf4;border:1px solid #243040;border-radius:8px;padding:8px 10px;font:14px inherit}
+  #demoBox .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  #demoBox button{background:#e0b13a;color:#1a1404;border:0;border-radius:999px;padding:8px 14px;font:700 13px inherit;cursor:pointer}
+  #demoBox button.ghost{background:#141a22;color:#e8edf4;border:1px solid #243040}
+  #demoBox table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;font-variant-numeric:tabular-nums}
+  #demoBox th,#demoBox td{border-bottom:1px solid #243040;padding:6px 4px;text-align:right;white-space:nowrap}
+  #demoBox th:first-child,#demoBox td:first-child{text-align:left}
+  #demoBox .scroll{overflow-x:auto}
+  #demoBox .up{color:#3dd68c}#demoBox .dn{color:#f36565}
+  #demoBox .st{font-size:11px;color:#8b97a8;margin-top:8px;line-height:1.5}
+  @media(max-width:700px){#demoBox .grid{grid-template-columns:1fr 1fr}}
+</style>
+<div id="demoBox">
+  <h3>LỆNH DEMO — ENTRY / TP / CẮT LỖ</h3>
+  <div class="warn2">Chỉ DEMO/paper để Iris học trendline. Không phải lệnh sàn thật, không kết nối tài khoản, không nạp tiền. Lãi/lỗ tính demo: chênh giá × lot × 100 oz.</div>
+  <div class="grid">
+    <label>Hướng<select id="dmSide"><option value="LONG">Long / Buy</option><option value="SHORT">Short / Sell</option></select></label>
+    <label>Entry<input id="dmEntry" type="number" step="0.01" placeholder="3794.59"></label>
+    <label>TP<input id="dmTp" type="number" step="0.01" placeholder="take profit"></label>
+    <label>Cắt lỗ (SL)<input id="dmSl" type="number" step="0.01" placeholder="stop loss"></label>
+    <label>Lot demo<input id="dmLot" type="number" step="0.01" min="0.01" value="0.01"></label>
+    <label>Giá hiện tại<input id="dmPx" type="number" step="0.01" placeholder="nhập tay / tự lấy"></label>
+    <label style="grid-column:span 3">Lý do trendline<input id="dmWhy" type="text" maxlength="160" placeholder="VD: chạm trendline tăng H4, chờ hồi 4075"></label>
+    <label>Tự lấy giá hiển thị<select id="dmAuto"><option value="1">Bật</option><option value="0">Tắt (nhập tay)</option></select></label>
+  </div>
+  <div class="row">
+    <button type="button" id="dmUsePx" class="ghost">Lấy giá hiển thị làm entry</button>
+    <button type="button" id="dmOpen">Mở lệnh demo</button>
+    <button type="button" id="dmCsv" class="ghost">Xuất nhật ký CSV</button>
+    <button type="button" id="dmClear" class="ghost">Xóa dữ liệu demo</button>
+  </div>
+  <div class="st" id="dmSt">Chưa có lệnh demo.</div>
+  <div class="scroll"><table><thead><tr><th>Lệnh đang mở</th><th>Entry</th><th>TP</th><th>SL</th><th>Lot</th><th>Giá</th><th>Lãi/lỗ demo</th><th></th></tr></thead><tbody id="dmOpenBody"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Nhật ký đã đóng</th><th>Entry</th><th>Đóng</th><th>Kết quả</th><th>Lãi/lỗ demo</th><th>Lý do</th></tr></thead><tbody id="dmHistBody"></tbody></table></div>
+</div>
+<script>
+(function(){
+  var K1="irisXauDemoOpen",K2="irisXauDemoClosed";
+  function $(id){return document.getElementById(id)}
+  function load(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]}}
+  function save(){localStorage.setItem(K1,JSON.stringify(open));localStorage.setItem(K2,JSON.stringify(hist))}
+  function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN}
+  function fmt(v){return isFinite(v)?v.toFixed(2):"—"}
+  function money(v){return (v>=0?"+":"")+"$"+v.toFixed(2)}
+  function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var open=load(K1),hist=load(K2);
+  function shownPx(){var t=($("px")&&$("px").textContent||"").replace(/[^0-9.\-]/g,"");var v=parseFloat(t);return isFinite(v)?v:NaN}
+  function curPx(){var v=num("dmPx");return isFinite(v)?v:shownPx()}
+  function pnl(o,px){var d=o.side==="LONG"?px-o.entry:o.entry-px;return d*o.lot*100}
+  function closeAt(i,px,why){
+    var o=open.splice(i,1)[0];if(!o)return;
+    o.close=px;o.closedAt=new Date().toISOString();o.pnl=pnl(o,px);
+    o.result=o.pnl>0?"THẮNG":(o.pnl<0?"THUA":"HÒA");o.closeWhy=why;
+    hist.unshift(o);save();render();
+  }
+  function checkTpSl(){
+    var px=curPx();if(!isFinite(px))return;
+    for(var i=open.length-1;i>=0;i--){var o=open[i];
+      if(o.side==="LONG"&&px>=o.tp)closeAt(i,o.tp,"Chạm TP");
+      else if(o.side==="LONG"&&px<=o.sl)closeAt(i,o.sl,"Chạm SL");
+      else if(o.side==="SHORT"&&px<=o.tp)closeAt(i,o.tp,"Chạm TP");
+      else if(o.side==="SHORT"&&px>=o.sl)closeAt(i,o.sl,"Chạm SL");
+    }
+  }
+  function render(){
+    var px=curPx();
+    $("dmOpenBody").innerHTML=open.map(function(o,i){
+      var p=isFinite(px)?pnl(o,px):NaN;
+      return "<tr><td>"+o.side+"<br><small>"+esc(o.openedAt.slice(0,16).replace("T"," "))+"</small></td><td>"+fmt(o.entry)+"</td><td>"+fmt(o.tp)+"</td><td>"+fmt(o.sl)+"</td><td>"+o.lot+"</td><td>"+fmt(px)+"</td><td class='"+(p>=0?"up":"dn")+"'>"+(isFinite(p)?money(p):"—")+"</td><td><button type='button' class='ghost' data-close='"+i+"'>Đóng</button></td></tr>";
+    }).join("")||"<tr><td colspan='8'>Chưa có lệnh đang mở</td></tr>";
+    $("dmHistBody").innerHTML=hist.slice(0,30).map(function(o){
+      return "<tr><td>"+o.side+" "+esc(o.result)+"<br><small>"+esc((o.closedAt||"").slice(0,16).replace("T"," "))+" · "+esc(o.closeWhy||"")+"</small></td><td>"+fmt(o.entry)+"</td><td>"+fmt(o.close)+"</td><td>TP "+fmt(o.tp)+" / SL "+fmt(o.sl)+"</td><td class='"+(o.pnl>=0?"up":"dn")+"'>"+money(o.pnl)+"</td><td style='white-space:normal;text-align:left'>"+esc(o.why)+"</td></tr>";
+    }).join("")||"<tr><td colspan='6'>Chưa đóng lệnh nào</td></tr>";
+    var wins=hist.filter(function(o){return o.pnl>0}).length;
+    var total=hist.reduce(function(s,o){return s+o.pnl},0);
+    var floating=open.reduce(function(s,o){return s+(isFinite(px)?pnl(o,px):0)},0);
+    $("dmSt").textContent="Đang mở "+open.length+" lệnh · lãi/lỗ nổi "+money(floating)+" · đã đóng "+hist.length+" lệnh · thắng "+wins+"/"+hist.length+(hist.length?" ("+Math.round(wins/hist.length*100)+"%)":"")+" · tổng đã đóng "+money(total)+" · lưu trên trình duyệt này (localStorage).";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){
+      b.onclick=function(){var p=curPx();if(!isFinite(p)){alert("Nhập giá hiện tại trước khi đóng.");return}closeAt(+b.getAttribute("data-close"),p,"Đóng tay")};
+    });
+  }
+  $("dmUsePx").onclick=function(){var p=shownPx();if(isFinite(p)){$("dmEntry").value=p.toFixed(2);$("dmPx").value=p.toFixed(2);render()}else alert("Trang chưa có giá hiển thị, nhập tay entry.")};
+  $("dmOpen").onclick=function(){
+    var side=$("dmSide").value,entry=num("dmEntry"),tp=num("dmTp"),sl=num("dmSl"),lot=num("dmLot");
+    if(![entry,tp,sl,lot].every(isFinite)||lot<=0){alert("Nhập đủ entry, TP, SL, lot demo.");return}
+    if(side==="LONG"&&!(tp>entry&&sl<entry)){alert("Long: TP phải trên entry, SL dưới entry.");return}
+    if(side==="SHORT"&&!(tp<entry&&sl>entry)){alert("Short: TP phải dưới entry, SL trên entry.");return}
+    open.unshift({side:side,entry:entry,tp:tp,sl:sl,lot:lot,why:$("dmWhy").value.trim(),openedAt:new Date().toISOString()});
+    save();render();
+  };
+  $("dmPx").oninput=function(){checkTpSl();render()};
+  $("dmCsv").onclick=function(){
+    var rows=[["openedAt","closedAt","side","entry","tp","sl","close","lot","pnl_demo_usd","result","closeWhy","why"]];
+    hist.forEach(function(o){rows.push([o.openedAt,o.closedAt,o.side,o.entry,o.tp,o.sl,o.close,o.lot,o.pnl.toFixed(2),o.result,o.closeWhy,o.why])});
+    var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="iris-xauusd-demo-journal.csv";a.click();
+  };
+  $("dmClear").onclick=function(){if(confirm("Xóa toàn bộ lệnh demo trên trình duyệt này?")){open=[];hist=[];save();render()}};
+  setInterval(function(){
+    if($("dmAuto").value==="1"){var p=shownPx();if(isFinite(p))$("dmPx").value=p.toFixed(2)}
+    checkTpSl();render();
+  },2000);
+  render();
+})();
+</script>
+<!-- /Iris DEMO -->
