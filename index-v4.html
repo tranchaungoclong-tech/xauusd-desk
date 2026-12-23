@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRIS TERMINAL — XAUUSD Trendline Desk</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#07090d;color:#eef2f7;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 420px at 85% -10%,#f5c54233,transparent 60%),radial-gradient(600px 500px at -10% 40%,#7c3aed2b,transparent 60%);pointer-events:none}
+a{color:#f5c542}.wrap{position:relative;max-width:1240px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f5c542,#b7791f);display:grid;place-items:center;color:#171106;font-weight:950;letter-spacing:-2px}
+.brand b{font-size:19px;letter-spacing:.14em}.brand small{display:block;color:#93a1b5;letter-spacing:.08em;margin-top:2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{text-decoration:none;color:#cbd5e1;border:1px solid #263244;padding:8px 12px;border-radius:999px;font-size:13px;background:#0d121bcc}
+.hero{display:grid;grid-template-columns:1.55fr .85fr;gap:16px}
+.panel{background:linear-gradient(180deg,#101722e8,#0b1018f2);border:1px solid #263244;border-radius:24px;padding:20px;box-shadow:0 24px 70px #0008}
+.eyebrow{color:#f5c542;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(34px,5vw,64px);line-height:.95;margin:10px 0 12px;letter-spacing:-.04em}h1 em{color:#f5c542;font-style:normal}
+.sub{color:#a8b5c7;line-height:1.65;max-width:680px}
+.priceRow{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:18px 0 6px}#px{font-size:clamp(42px,6vw,72px);font-weight:950;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.pill{border:1px solid #f5c54266;color:#f5c542;background:#f5c54214;padding:7px 11px;border-radius:999px;font-weight:800;font-size:12px}
+.pill.red{color:#fb7185;border-color:#fb718566;background:#fb718514}.pill.green{color:#34d399;border-color:#34d39966;background:#34d39914}
+#pxMeta{color:#7f8da1;font-size:12px;margin-bottom:12px}
+canvas{width:100%;height:330px;display:block;background:#080d14;border:1px solid #1e2a3a;border-radius:18px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:#93a1b5;font-size:12px;margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.iris{display:flex;flex-direction:column;gap:14px}.orbWrap{display:flex;gap:15px;align-items:center}
+.orb{width:92px;height:92px;flex:0 0 auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff7d6,#f5c542 34%,#7c3aed 78%);box-shadow:0 0 0 8px #f5c54214,0 0 55px #f5c54255;position:relative}
+.orb:after{content:"";position:absolute;inset:29px 20px;background:#0b1018;border-radius:999px;box-shadow:inset 0 0 0 2px #ffffff22}
+.orb i{position:absolute;z-index:2;top:40px;width:9px;height:9px;border-radius:50%;background:#fff}.orb i:first-child{left:31px}.orb i:last-child{right:31px}
+.iris h2{margin:0;font-size:28px}.iris p{color:#a8b5c7;line-height:1.6;margin:6px 0}
+.feed{display:grid;gap:9px}.feed div{border:1px solid #263244;background:#0d141f;border-radius:15px;padding:11px 12px}.feed b{color:#f5c542}.feed span{display:block;color:#93a1b5;font-size:13px;line-height:1.45;margin-top:3px}
+.section{margin-top:16px}.sectionHead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:4px 2px 12px}.sectionHead h2{margin:0;font-size:26px}.sectionHead p{margin:0;color:#93a1b5}
+.scenarios{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.scenario{position:relative;overflow:hidden}.scenario:before{content:attr(data-n);position:absolute;right:12px;top:2px;font-size:58px;font-weight:950;color:#ffffff0d}
+.scenario h3{margin:8px 0}.scenario p{color:#a8b5c7;line-height:1.6}.big{font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}.gold{color:#f5c542}.red{color:#fb7185}.green{color:#34d399}
+.ladder{display:grid;gap:8px}.rung{display:grid;grid-template-columns:130px 1fr auto;gap:12px;align-items:center;border:1px solid #263244;border-radius:15px;padding:12px;background:#0d141f}.bar{height:8px;border-radius:99px;background:#1e2a3a;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#fb7185)}
+.demoGrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px}.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:#93a1b5}
+input,select,textarea{width:100%;margin-top:5px;background:#080d14;color:#fff;border:1px solid #2a394f;border-radius:12px;padding:11px;font:inherit}
+.wide{grid-column:1/-1}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer;background:#f5c542;color:#171106}button.ghost{background:#101722;color:#eef2f7;border:1px solid #2a394f}
+.warn{border-left:3px solid #f5c542;background:#f5c54210;padding:11px 12px;color:#d8c58a;border-radius:0 12px 12px 0;line-height:1.55;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:9px 6px;border-bottom:1px solid #223047;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:#7f8da1}
+.scroll{overflow-x:auto}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid #263244;border-radius:15px;padding:12px;background:#0d141f}.stat b{font-size:21px;display:block}.stat span{color:#7f8da1;font-size:12px}
+footer{color:#718096;text-align:center;padding:26px;font-size:12px;line-height:1.6}
+@media(max-width:900px){.hero,.demoGrid{grid-template-columns:1fr}.scenarios{grid-template-columns:1fr 1fr}.nav{display:none}}
+@media(max-width:560px){.scenarios,.form,.stats{grid-template-columns:1fr}.rung{grid-template-columns:92px 1fr}.rung b{display:none}canvas{height:260px}}
+
+.tvPanel{margin-bottom:16px;padding:14px}.tvHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 4px 12px}.tvHead h2{margin:4px 0 0;font-size:28px}.tfBtns{display:flex;gap:8px}.tfBtns button{padding:9px 14px;background:#101722;color:#eef2f7;border:1px solid #2a394f}.tfBtns button.active{background:#f5c542;color:#171106;border-color:#f5c542}
+#tvChart{height:560px;border:1px solid #263244;border-radius:18px;overflow:hidden;background:#0b1018}.tvNote{color:#7f8da1;font-size:12px;margin:10px 4px 2px;line-height:1.5}
+@media(max-width:700px){#tvChart{height:430px}.tvHead h2{font-size:23px}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><div class="mark">IX</div><div><b>IRIS TERMINAL</b><small>XAUUSD · TRENDLINE · DEMO</small></div></div>
+<nav class="nav"><a href="#liveChart">Chart XAUUSD</a><a href="#chart">Vùng giá</a><a href="#scenario">Kịch bản</a><a href="#demo">Lệnh demo</a><a href="#journal">Nhật ký</a></nav></header>
+
+
+<section class="panel tvPanel" id="liveChart" aria-label="Chart XAUUSD thật">
+<div class="tvHead"><div><div class="eyebrow">Chart thật · TradingView</div><h2>XAUUSD — vẽ trendline tại đây</h2></div>
+<div class="tfBtns" role="group" aria-label="Khung thời gian">
+<button type="button" data-tf="15" class="active">15m</button><button type="button" data-tf="60">1h</button><button type="button" data-tf="240">4h</button>
+</div></div>
+<div id="tvChart"></div>
+<p class="tvNote">Nến XAUUSD thật từ TradingView (OANDA). Bấm 15m / 1h / 4h để đổi khung, dùng công cụ vẽ của TradingView để kẻ trendline. Giá có thể chậm khác MT5/Swissquote của Long.</p>
+</section>
+
+<section class="hero" id="chart">
+<div class="panel">
+<div class="eyebrow">Bàn luật của Long · không phải lệnh sàn</div>
+<h1>Vàng đang ở đâu<br>trong <em>trendline?</em></h1>
+<p class="sub">Iris theo dõi một kịch bản duy nhất, chờ giá về đúng vùng, cắt lỗ nhỏ khi sai. Không đuổi giá. Không hứa lợi nhuận.</p>
+<div class="priceRow"><div id="px">3595.00</div><span class="pill" id="statePill">WAIT · SIDEWAY 15M</span></div>
+<div id="pxMeta">Giá tham chiếu ban đầu 3595.00 · đang thử cập nhật nguồn công khai…</div>
+<canvas id="chartCanvas" width="1000" height="430" aria-label="Biểu đồ vùng giá XAUUSD"></canvas>
+<div class="legend"><span><i class="dot" style="background:#f5c542"></i>Giá</span><span><i class="dot" style="background:#fb7185"></i>Cản 3640–3650</span><span><i class="dot" style="background:#38bdf8"></i>Biên 3580–3610</span><span><i class="dot" style="background:#34d399"></i>TP 3450 / đáy 3425</span></div>
+</div>
+
+<aside class="panel iris">
+<div class="orbWrap"><div class="orb"><i></i><i></i></div><div><div class="eyebrow">Muse đang học</div><h2>Iris nhận kiến thức</h2><p>Mỗi ngày: 2 video trendline, đối chiếu kịch bản cao thủ, ghi lại điều đúng/sai.</p></div></div>
+<div class="feed">
+<div><b>Nukida Trading</b><span>YouTube · học bằng summary/transcript, đúc kết thành luật riêng.</span></div>
+<div><b>3T GROUP</b><span>Telegram @Group3TTrading · XAU hồi 4075 rồi giảm 3280, đối chiếu thực tế.</span></div>
+<div><b>View hiện tại</b><span>Sideway 3580–3610, hồi test 3640–3650 canh sell H4, TP 3450.</span></div>
+<div><b>Luật cứng</b><span>Chỉ demo/paper. Thủng 3425 thì bỏ view tích lũy, viết lại kịch bản.</span></div>
+</div>
+<div class="warn">Iris thông báo entry demo kèm hướng, TP, SL và điều kiện hủy. Long tự quyết định mọi lệnh thật ngoài trang này.</div>
+</aside>
+</section>
+
+<section class="section" id="scenario"><div class="sectionHead"><h2>Một kịch bản, bốn khung</h2><p>Tuần định hướng · 15m chọn điểm · 1h/4h giữ kỷ luật</p></div>
+<div class="scenarios">
+<article class="panel scenario" data-n="W"><div class="eyebrow">Khung tuần</div><h3>Tích lũy tạo đáy</h3><div class="big gold">3425</div><p>Không thủng đáy này, view chờ sóng hồi tuần chưa đổi.</p></article>
+<article class="panel scenario" data-n="15"><div class="eyebrow">15 phút · hôm nay</div><h3>Sideway chờ phá biên</h3><div class="big">3580–3610</div><p>Trong biên thì WAIT. Phá biên + retest trendline mới xét entry ngắn, SL ngoài biên.</p></article>
+<article class="panel scenario" data-n="1H"><div class="eyebrow">1 giờ</div><h3>Hồi về cản</h3><div class="big red">3640–3650</div><p>Giá hồi tới cản, chờ nến xác nhận từ chối vùng này.</p></article>
+<article class="panel scenario" data-n="4H"><div class="eyebrow">4 giờ · dài hạn</div><h3>Canh SELL thuận xu hướng</h3><div class="big green">TP 3450</div><p>Entry đẹp tại cản, SL nhỏ trên 3650. Sai là cắt, không gồng.</p></article>
+</div></section>
+
+<section class="section panel"><div class="sectionHead"><h2>Thang giá quyết định</h2><p>Từ cản xuống đáy</p></div>
+<div class="ladder">
+<div class="rung"><span class="red">3640–3650</span><div class="bar"><i style="width:96%"></i></div><b>CẢN · CANH SELL</b></div>
+<div class="rung"><span>3580–3610</span><div class="bar"><i style="width:72%"></i></div><b>SIDEWAY 15M</b></div>
+<div class="rung"><span class="green">3450</span><div class="bar"><i style="width:38%"></i></div><b>TP KỲ VỌNG</b></div>
+<div class="rung"><span class="gold">3425</span><div class="bar"><i style="width:28%"></i></div><b>ĐÁY · MỐC HỦY VIEW</b></div>
+</div></section>
+
+<section class="section demoGrid" id="demo">
+<div class="panel"><div class="eyebrow">Paper trading</div><h2 style="font-size:30px;margin:8px 0">Mở lệnh demo</h2>
+<p class="sub">Nhập entry, TP, cắt lỗ. Trang tự tính lãi/lỗ demo và đóng khi giá chạm TP/SL.</p>
+<div class="form">
+<label>Hướng<select id="dmSide"><option value="SHORT">Short / Sell</option><option value="LONG">Long / Buy</option></select></label>
+<label>Lot demo<input id="dmLot" type="number" step="0.01" min="0.01" value="0.01"></label>
+<label>Entry<input id="dmEntry" type="number" step="0.01" placeholder="3645.00"></label>
+<label>Giá hiện tại<input id="dmPx" type="number" step="0.01" placeholder="3595.00"></label>
+<label>TP<input id="dmTp" type="number" step="0.01" value="3450"></label>
+<label>Cắt lỗ SL<input id="dmSl" type="number" step="0.01" value="3658"></label>
+<label class="wide">Lý do trendline<input id="dmWhy" maxlength="180" value="Hồi test cản 3640–3650, sell thuận H4"></label>
+<label class="wide">Tự lấy giá hiển thị<select id="dmAuto"><option value="1">Bật</option><option value="0">Tắt · nhập tay</option></select></label>
+</div>
+<div class="actions"><button id="dmUsePx" class="ghost" type="button">Lấy giá làm entry</button><button id="dmOpen" type="button">Mở lệnh demo</button></div>
+<p class="warn" style="margin-top:14px">Chỉ DEMO/paper để Iris học. Không kết nối sàn, không nạp tiền, không phải khuyến nghị đầu tư.</p>
+</div>
+
+<div class="panel" id="journal"><div class="eyebrow">Nhật ký Iris</div><h2 style="font-size:30px;margin:8px 0">Kết quả demo</h2>
+<div class="stats"><div class="stat"><b id="stOpen">0</b><span>Đang mở</span></div><div class="stat"><b id="stFloat">$0.00</b><span>Lãi/lỗ nổi</span></div><div class="stat"><b id="stWin">0%</b><span>Tỉ lệ thắng</span></div><div class="stat"><b id="stTotal">$0.00</b><span>Tổng đã đóng</span></div></div>
+<div class="scroll"><table><thead><tr><th>Lệnh mở</th><th>Entry</th><th>TP</th><th>SL</th><th>Lãi/lỗ</th><th></th></tr></thead><tbody id="dmOpenBody"></tbody></table></div>
+<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Đã đóng</th><th>Entry</th><th>Đóng</th><th>Kết quả</th><th>Lãi/lỗ</th></tr></thead><tbody id="dmHistBody"></tbody></table></div>
+<div class="actions"><button id="dmCsv" class="ghost" type="button">Xuất CSV</button><button id="dmClear" class="ghost" type="button">Xóa dữ liệu demo</button></div>
+</div>
+</section>
+<footer>IRIS TERMINAL · XAUUSD trendline demo<br>Giá công khai có thể chậm khác MT5/Swissquote. Kiểm tra giá sàn của Long trước mọi quyết định.</footer>
+</div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var open=[],hist=[];
+try{open=JSON.parse(localStorage.getItem("irisXauDemoOpen")||"[]");hist=JSON.parse(localStorage.getItem("irisXauDemoClosed")||"[]")}catch(e){}
+function save(){localStorage.setItem("irisXauDemoOpen",JSON.stringify(open));localStorage.setItem("irisXauDemoClosed",JSON.stringify(hist))}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN}
+function shownPx(){var v=parseFloat(($("px").textContent||"").replace(/[^0-9.\-]/g,""));return isFinite(v)?v:NaN}
+function curPx(){var v=num("dmPx");return isFinite(v)?v:shownPx()}
+function fmt(v){return isFinite(v)?v.toFixed(2):"—"}
+function money(v){return (v>=0?"+":"-")+"$"+Math.abs(v).toFixed(2)}
+function pnl(o,px){return (o.side==="LONG"?px-o.entry:o.entry-px)*o.lot*100}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function closeAt(i,px,why){var o=open.splice(i,1)[0];if(!o)return;o.close=px;o.closedAt=new Date().toISOString();o.pnl=pnl(o,px);o.result=o.pnl>0?"THẮNG":o.pnl<0?"THUA":"HÒA";o.closeWhy=why;hist.unshift(o);save();render()}
+function check(){var px=curPx();if(!isFinite(px))return;for(var i=open.length-1;i>=0;i--){var o=open[i];
+if(o.side==="LONG"&&px>=o.tp)closeAt(i,o.tp,"Chạm TP");else if(o.side==="LONG"&&px<=o.sl)closeAt(i,o.sl,"Chạm SL");
+else if(o.side==="SHORT"&&px<=o.tp)closeAt(i,o.tp,"Chạm TP");else if(o.side==="SHORT"&&px>=o.sl)closeAt(i,o.sl,"Chạm SL")}}
+function render(){var px=curPx();
+$("dmOpenBody").innerHTML=open.map(function(o,i){var p=isFinite(px)?pnl(o,px):NaN;
+return "<tr><td><b>"+o.side+"</b><br><small>"+esc((o.openedAt||"").slice(0,16).replace("T"," "))+"</small></td><td>"+fmt(o.entry)+"</td><td>"+fmt(o.tp)+"</td><td>"+fmt(o.sl)+"</td><td class='"+(p>=0?"green":"red")+"'>"+(isFinite(p)?money(p):"—")+"</td><td><button class='ghost' data-close='"+i+"'>Đóng</button></td></tr>"}).join("")||"<tr><td colspan='6'>Chưa có lệnh đang mở</td></tr>";
+$("dmHistBody").innerHTML=hist.slice(0,30).map(function(o){return "<tr><td><b>"+o.side+" "+esc(o.result)+"</b><br><small>"+esc(o.closeWhy||"")+" · "+esc(o.why||"")+"</small></td><td>"+fmt(o.entry)+"</td><td>"+fmt(o.close)+"</td><td>TP "+fmt(o.tp)+" / SL "+fmt(o.sl)+"</td><td class='"+(o.pnl>=0?"green":"red")+"'>"+money(o.pnl)+"</td></tr>"}).join("")||"<tr><td colspan='5'>Chưa đóng lệnh nào</td></tr>";
+var wins=hist.filter(function(o){return o.pnl>0}).length,total=hist.reduce(function(s,o){return s+o.pnl},0),floating=open.reduce(function(s,o){return s+(isFinite(px)?pnl(o,px):0)},0);
+$("stOpen").textContent=open.length;$("stFloat").textContent=money(floating);$("stWin").textContent=hist.length?Math.round(wins/hist.length*100)+"%":"0%";$("stTotal").textContent=money(total);
+document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){var p=curPx();if(!isFinite(p)){alert("Nhập giá hiện tại trước khi đóng.");return}closeAt(+b.dataset.close,p,"Đóng tay")}});
+draw(px)}
+function draw(px){var c=$("chartCanvas"),x=c.getContext("2d"),W=c.width,H=c.height,min=3380,max=3720;
+function Y(v){return H-38-(v-min)/(max-min)*(H-76)}
+x.clearRect(0,0,W,H);x.font="600 22px system-ui";
+[[3650,"#fb7185","CẢN 3640–3650"],[3610,"#38bdf8","BIÊN TRÊN 3610"],[3580,"#38bdf8","BIÊN DƯỚI 3580"],[3450,"#34d399","TP 3450"],[3425,"#f5c542","ĐÁY 3425"]].forEach(function(z){
+x.strokeStyle=z[1]+"88";x.setLineDash([8,8]);x.beginPath();x.moveTo(54,Y(z[0]));x.lineTo(W-28,Y(z[0]));x.stroke();x.setLineDash([]);
+x.fillStyle=z[1];x.fillText(z[2],64,Y(z[0])-10)});
+x.fillStyle="#38bdf814";x.fillRect(54,Y(3610),W-82,Y(3580)-Y(3610));
+x.fillStyle="#fb718514";x.fillRect(54,Y(3650),W-82,Y(3640)-Y(3650));
+var pts=[[70,3565],[180,3598],[290,3578],[400,3608],[510,3587],[620,3612],[720,3592],[830,3628],[940,isFinite(px)?Math.max(min+20,Math.min(max-20,px)):3595]];
+x.strokeStyle="#f5c542";x.lineWidth=5;x.lineJoin="round";x.beginPath();pts.forEach(function(p,i){i?x.lineTo(p[0],Y(p[1])):x.moveTo(p[0],Y(p[1]))});x.stroke();
+var last=pts[pts.length-1];x.fillStyle="#fff";x.beginPath();x.arc(last[0],Y(last[1]),9,0,7);x.fill();x.strokeStyle="#f5c542";x.lineWidth=4;x.stroke();
+x.fillStyle="#93a1b5";x.font="20px system-ui";x.fillText("Sơ đồ vùng quyết định · không phải nến sàn",64,H-14)}
+$("dmUsePx").onclick=function(){var p=shownPx();if(isFinite(p)){$("dmEntry").value=p.toFixed(2);$("dmPx").value=p.toFixed(2);render()}};
+$("dmOpen").onclick=function(){var side=$("dmSide").value,entry=num("dmEntry"),tp=num("dmTp"),sl=num("dmSl"),lot=num("dmLot");
+if(![entry,tp,sl,lot].every(isFinite)||lot<=0){alert("Nhập đủ entry, TP, SL, lot demo.");return}
+if(side==="LONG"&&!(tp>entry&&sl<entry)){alert("Long: TP trên entry, SL dưới entry.");return}
+if(side==="SHORT"&&!(tp<entry&&sl>entry)){alert("Short: TP dưới entry, SL trên entry.");return}
+open.unshift({side:side,entry:entry,tp:tp,sl:sl,lot:lot,why:$("dmWhy").value.trim(),openedAt:new Date().toISOString()});save();render()};
+$("dmPx").oninput=function(){check();render()};
+$("dmCsv").onclick=function(){var rows=[["openedAt","closedAt","side","entry","tp","sl","close","lot","pnl_demo_usd","result","closeWhy","why"]];
+hist.forEach(function(o){rows.push([o.openedAt,o.closedAt,o.side,o.entry,o.tp,o.sl,o.close,o.lot,o.pnl.toFixed(2),o.result,o.closeWhy,o.why])});
+var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="iris-xauusd-demo-journal.csv";a.click()};
+$("dmClear").onclick=function(){if(confirm("Xóa toàn bộ lệnh demo trên trình duyệt này?")){open=[];hist=[];save();render()}};
+function setPrice(v,src){if(!isFinite(v)||v<1000||v>10000)return;$("px").textContent=v.toFixed(2);
+$("pxMeta").textContent=src+" · "+new Date().toLocaleTimeString("vi-VN")+" · kiểm tra MT5 trước khi quyết định";
+var pill=$("statePill");pill.className="pill";
+if(v>=3640&&v<=3650){pill.textContent="TẠI CẢN · CANH SELL DEMO";pill.classList.add("red")}
+else if(v>=3580&&v<=3610)pill.textContent="WAIT · SIDEWAY 15M";
+else if(v<3425){pill.textContent="THỦNG ĐÁY · HỦY VIEW";pill.classList.add("red")}
+else if(v>3650){pill.textContent="TRÊN CẢN · CHỜ XÁC NHẬN";pill.classList.add("green")}
+else pill.textContent="NGOÀI BIÊN · CHỜ RETEST";
+if($("dmAuto").value==="1")$("dmPx").value=v.toFixed(2);check();render()}
+function fetchPrice(){fetch("https://api.gold-api.com/price/XAU",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+.then(function(d){setPrice(parseFloat(d.price),"Giá XAU công khai gold-api.com")})
+.catch(function(){$("pxMeta").textContent="Chưa lấy được giá công khai · đang dùng giá tham chiếu/nhập tay trong panel demo";render()})}
+fetchPrice();setInterval(fetchPrice,60000);setInterval(function(){if($("dmAuto").value==="1"){var p=shownPx();if(isFinite(p))$("dmPx").value=p.toFixed(2)}check();render()},2000);
+render();
+})();
+</script>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+(function(){
+var current="15";
+function loadTv(tf){
+  current=tf;
+  document.querySelectorAll("[data-tf]").forEach(function(b){b.classList.toggle("active",b.dataset.tf===tf)});
+  var box=document.getElementById("tvChart");box.innerHTML="";
+  if(typeof TradingView==="undefined"){box.innerHTML='<p style="padding:24px;color:#a8b5c7">Chưa tải được TradingView. Kiểm tra mạng rồi tải lại trang.</p>';return}
+  new TradingView.widget({
+    autosize:true,
+    symbol:"OANDA:XAUUSD",
+    interval:tf,
+    timezone:"Asia/Ho_Chi_Minh",
+    theme:"dark",
+    style:"1",
+    locale:"vi_VN",
+    toolbar_bg:"#0b1018",
+    enable_publishing:false,
+    allow_symbol_change:false,
+    hide_side_toolbar:false,
+    withdateranges:true,
+    container_id:"tvChart"
+  });
+}
+document.querySelectorAll("[data-tf]").forEach(function(b){b.onclick=function(){if(b.dataset.tf!==current)loadTv(b.dataset.tf)}});
+loadTv("15");
+})();
+</script>
+</body></html>
