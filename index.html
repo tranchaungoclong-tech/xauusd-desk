@@ -1,12 +1,20 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IRIS TERMINAL — XAUUSD Trendline Desk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iris">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#07090d;color:#eef2f7;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 420px at 85% -10%,#f5c54233,transparent 60%),radial-gradient(600px 500px at -10% 40%,#7c3aed2b,transparent 60%);pointer-events:none}
 a{color:#f5c542}.wrap{position:relative;max-width:1240px;margin:auto;padding:18px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 2px 18px}
-.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f5c542,#b7791f);display:grid;place-items:center;color:#171106;font-weight:950;letter-spacing:-2px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:13px;overflow:hidden;flex:0 0 auto;background:#0b1220}.mark img{width:100%;height:100%;display:block;object-fit:cover}
 .brand b{font-size:19px;letter-spacing:.14em}.brand small{display:block;color:#93a1b5;letter-spacing:.08em;margin-top:2px}
 .nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{text-decoration:none;color:#cbd5e1;border:1px solid #263244;padding:8px 12px;border-radius:999px;font-size:13px;background:#0d121bcc}
 .hero{display:grid;grid-template-columns:1.55fr .85fr;gap:16px}
@@ -122,21 +130,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .tvPanel.stuck .tvHead h2{font-size:19px}
 @media(max-width:700px){#irisChart{height:440px}.tvLeft{width:44px;flex-basis:44px}.tvLegend .sym{font-size:14px}.tvPanel.stuck #irisChart{height:min(58vh,420px)}}
 </style></head><body><div class="wrap">
-<header class="top"><div class="brand"><div class="mark">IX</div><div><b>IRIS TERMINAL</b><small>XAUUSD · TRENDLINE · DEMO</small></div></div>
+<header class="top"><div class="brand"><div class="mark"><img src="icon-192.png" alt="Logo robot Iris" width="44" height="44"></div><div><b>IRIS TERMINAL</b><small>XAUUSD · TRENDLINE · DEMO</small></div></div>
 <nav class="nav"><a href="#liveChart">Chart XAUUSD</a><a href="#chart">Vùng giá</a><a href="#scenario">Kịch bản</a><a href="#irisLearn">Iris học</a><a href="#demo">Lệnh demo</a><a href="#journal">Nhật ký</a><a href="#teachIris">Dạy Iris</a></nav></header>
 
 
 <section class="panel tvPanel" id="liveChart" aria-label="Chart XAUUSD">
 <div class="tvHead"><div><div class="eyebrow">Chart XAUUSD · form TradingView · một khung duy nhất</div><h2>XAUUSD — Iris kẻ trendline neo thẳng tại đây</h2></div>
 <div class="tfBtns"><button type="button" id="pinBtn" class="active" aria-pressed="true">📌 Chart đang ghim</button></div></div>
-<div class="trendBar"><label>Khung Iris kẻ: <select id="trendTf"><option value="5">5m</option><option value="15" selected>15m</option><option value="60">1h</option><option value="240">4h</option><option value="1440">D</option><option value="10080">W</option><option value="43200">M</option></select></label><span>Trendline vẽ thẳng trên chính khung này, neo (thời gian, giá) — zoom/pan không dịch khỏi nến, không mở chart mới.</span></div>
+<div class="trendBar"><label>Khung Iris kẻ: <select id="trendTf"><option value="5">5m</option><option value="15" selected>15m</option><option value="60">1h</option><option value="240">4h</option><option value="1440">D</option><option value="10080">W</option><option value="43200">M</option></select></label><span>Mặc định ẩn trendline khi mở chart — bấm “Kẻ trendline” mới hiện. Trendline vẽ thẳng trên chính khung này, neo (thời gian, giá) — zoom/pan không dịch khỏi nến, không mở chart mới.</span></div>
 <div id="candleBanner" role="alert" style="display:block;background:#713f12;border-color:#f5c542">Đang tải nến live PAXG Binance quy đổi về spot gold-api.com…</div><div id="irisProposal" role="status"></div>
 <div class="tvForm">
   <div class="tvTop" role="toolbar" aria-label="Thanh công cụ chart">
     <button type="button" data-tf="5">5m</button><button type="button" data-tf="15" class="active">15m</button><button type="button" data-tf="60">1h</button><button type="button" data-tf="240">4h</button><button type="button" data-tf="1440">D</button><button type="button" data-tf="10080">W</button><button type="button" data-tf="43200">M</button>
     <span class="sep"></span><button type="button" id="emaBtn" title="Bật/tắt EMA 20/50">📈 Các chỉ báo</button>
     <span class="spacer"></span>
-    <button type="button" id="drawTrend">✏️ Kẻ trendline</button>
+    <button type="button" id="drawTrend" aria-pressed="false">Kẻ trendline</button>
   </div>
   <div class="tvBody">
     <div class="tvLeft" role="toolbar" aria-label="Công cụ vẽ">
@@ -168,7 +176,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <span class="clock" id="tvClock"></span><span class="clock">UTC+7</span>
   </div>
 </div>
-<p class="tvNote"><b>Nến live:</b> PAXG/USDT Binance (data-api.binance.vision) 5m/15m/1h/4h/D/W/M, cộng offset = spot gold-api.com − close PAXG mới nhất vào mọi OHLC để neo về thang XAUUSD spot; offset + giờ cập nhật ghi ngay trên chart, refresh nến mỗi 60 giây. Đây là nến PAXG quy đổi, <b>không phải nến MT5</b>. Đường vàng LIVE + giá pill lấy spot gold-api.com mỗi <b>15 giây</b>, neo đúng trục giá khi zoom/pan. Feed TradingView ICE/MT5 có thể chênh spot — hai nguồn không trộn thành một số.<br><b>Kịch bản:</b> giá đã phá cản 3640–3650, plan SELL cũ hủy, WAIT retest 3650. Zigzag hai nhánh: giữ 3650 + nến 15m xác nhận mới xét bias lên; vỡ 3650 + nến 15m từ chối mới xét lại phía sell. Hộp entry/SL/TP chỉ là kịch bản chờ xác nhận, trang không tự mở lệnh demo/thật.<br><b>Zoom:</b> lăn chuột, pinch, ＋/－, double-click, kéo trục giá/thời gian, kéo chart để pan. Trendline neo (thời gian, giá); × hoặc 🗑 gỡ.</p>
+<p class="tvNote"><b>Nến live:</b> PAXG/USDT Binance (data-api.binance.vision) 5m/15m/1h/4h/D/W/M, cộng offset = spot gold-api.com − close PAXG mới nhất vào mọi OHLC để neo về thang XAUUSD spot; offset + giờ cập nhật ghi ngay trên chart, refresh nến mỗi 60 giây. Đây là nến PAXG quy đổi, <b>không phải nến MT5</b>. Đường vàng LIVE + giá pill lấy spot gold-api.com mỗi <b>15 giây</b>, neo đúng trục giá khi zoom/pan. Feed TradingView ICE/MT5 có thể chênh spot — hai nguồn không trộn thành một số.<br><b>Kịch bản:</b> giá đã phá cản 3640–3650, plan SELL cũ hủy, WAIT retest 3650. Zigzag hai nhánh: giữ 3650 + nến 15m xác nhận mới xét bias lên; vỡ 3650 + nến 15m từ chối mới xét lại phía sell. Hộp entry/SL/TP chỉ là kịch bản chờ xác nhận, trang không tự mở lệnh demo/thật.<br><b>Zoom:</b> lăn chuột, pinch, ＋/－, double-click, kéo trục giá/thời gian, kéo chart để pan. Trendline mặc định ẩn khi mở chart, bấm “Kẻ trendline” mới hiện; neo (thời gian, giá); bấm lại nút, × hoặc 🗑 để ẩn.</p>
 </section>
 
 
@@ -500,6 +508,7 @@ var DATA={"5":[[1797959700,3596,3596,3592,3594],[1797960000,3593,3594,3592,3593]
 var TFNAME={"5":"5m","15":"15m","60":"1h","240":"4h","1440":"D","10080":"W","43200":"M"};
 var cv=document.getElementById("irisChart"),xBtn=document.getElementById("irisX"),prop=document.getElementById("irisProposal");
 var tf="15",view=null,plan=null,showEma=false,showCross=true,cross=null;
+var trendVisible=false; // v22 Long 24/12: mo chart lan dau KHONG thay trendline, bam Ke trendline moi hien
 var livePx=null,liveAt=null,liveOpen=null,liveHigh=null,liveLow=null;
 var candleInfo="Nến đang tải PAXG Binance quy đổi offset về spot gold-api.com…",candleOffset=null,candlesLive=false;
 // v16: nen theo chi so nen (nen thoi gian nghi cuoi tuan/ngay nhu TradingView) de chart khong bi khoang trong mat khuc
@@ -537,7 +546,7 @@ function makePlan(){
 function fit(n){
  var cs=candles(),defN={"1440":60,"10080":26,"43200":18}[tf]||110,vis=n?cs.slice(-n):cs.slice(-defN);
  var hi=Math.max.apply(null,vis.map(function(c){return c[2]})),lo=Math.min.apply(null,vis.map(function(c){return c[3]}));
- if(plan){hi=Math.max(hi,plan.holdPx,plan.zoneTop,3658);lo=Math.min(lo,plan.breakPx,plan.zoneBot,3640)}
+ if(plan&&trendVisible){hi=Math.max(hi,plan.holdPx,plan.zoneTop,3658);lo=Math.min(lo,plan.breakPx,plan.zoneBot,3640)}
  if(livePx!=null){hi=Math.max(hi,livePx);lo=Math.min(lo,livePx)}
  var pad=(hi-lo)*0.08||1;
  view={t0:vis[0][0],t1:vis[vis.length-1][0]+step()*52,pMin:lo-pad,pMax:hi+pad};
@@ -600,7 +609,7 @@ x.fillStyle="#9aa4b2";x.font="11px sans-serif";var _pl=p.toLocaleString("en-US",
  x.strokeStyle="#787b86";x.setLineDash([4,4]);x.beginPath();x.moveTo(0,Y(last[4]));x.lineTo(PW,Y(last[4]));x.stroke();x.setLineDash([]);
  x.fillStyle=last[4]>=last[1]?"#26a69a":"#ef5350";x.fillRect(PW+1,Y(last[4])-10,R-3,20);
  x.fillStyle="#fff";x.font="bold 11px sans-serif";var _ll=last[4].toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});x.fillText(_ll,Math.min(PW+5,W-x.measureText(_ll).width-3),Y(last[4])+4);
- if(plan){
+ if(plan&&trendVisible){
   function hline(v,color,label){x.strokeStyle=color;x.lineWidth=1.6;x.setLineDash([7,5]);
    x.beginPath();x.moveTo(0,Y(v));x.lineTo(PW,Y(v));x.stroke();x.setLineDash([]);
    x.font="bold 12px sans-serif";var w=x.measureText(label).width;
@@ -676,24 +685,31 @@ x.fillStyle="#9aa4b2";x.font="11px sans-serif";var _pl=p.toLocaleString("en-US",
  var zi=document.getElementById("zoomInfo");
  if(zi)zi.textContent="Hiển thị "+visibleCandles()+" nến";
 }
-function showPlan(){
- plan=makePlan();fit();draw();xBtn.style.display="block";prop.style.display="block";
- prop.innerHTML="<b>Iris "+TFNAME[tf]+" · PLAN SELL CŨ HỦY · WAIT retest 3650</b> · Giá hiện tại spot LIVE <b>"+plan.px.toFixed(2)+"</b> · Entry/SL/TP kịch bản chờ nến 15m: <b>"+plan.entry.toFixed(1)+" / "+plan.sl.toFixed(1)+" / "+plan.tp.toFixed(1)+"</b> (không tự mở lệnh)<br>"+plan.why+" "+candleInfo+" Zoom/pan ngay trên khung này, trendline neo đúng trục giá. Bấm × để gỡ trendline.";
+function updateTrendBtn(){
+ var b=document.getElementById("drawTrend");
+ if(b){b.textContent=trendVisible?"Ẩn trendline":"Kẻ trendline";b.setAttribute("aria-pressed",trendVisible?"true":"false")}
+ xBtn.style.display=trendVisible?"block":"none";
 }
-function clearPlan(){plan=null;xBtn.style.display="none";prop.style.display="none";draw()}
+function refreshPlan(){
+ plan=makePlan();fit();updateTrendBtn();prop.style.display="block";
+ prop.innerHTML="<b>Iris "+TFNAME[tf]+" · PLAN SELL CŨ HỦY · WAIT retest 3650</b> · Giá hiện tại spot LIVE <b>"+plan.px.toFixed(2)+"</b> · Entry/SL/TP kịch bản chờ nến 15m: <b>"+plan.entry.toFixed(1)+" / "+plan.sl.toFixed(1)+" / "+plan.tp.toFixed(1)+"</b> (không tự mở lệnh)<br>"+plan.why+" "+candleInfo+" Zoom/pan ngay trên khung này, trendline neo đúng trục giá. "+(trendVisible?"Bấm Ẩn trendline hoặc × để ẩn trendline.":"Trendline đang ẩn — bấm Kẻ trendline để hiện.");
+ draw();
+}
+function toggleTrend(){trendVisible=!trendVisible;refreshPlan()}
+function hideTrend(){trendVisible=false;updateTrendBtn();refreshPlan()}
 function setTf(v){tf=v;document.getElementById("trendTf").value=v;
  document.querySelectorAll("[data-tf]").forEach(function(b){b.classList.toggle("active",b.dataset.tf===v)});
  var lt=document.getElementById("legendTf");if(lt)lt.textContent=TFNAME[tf];
- showPlan();legend(candles()[candles().length-1])}
+ refreshPlan();legend(candles()[candles().length-1])}
 document.querySelectorAll("[data-tf]").forEach(function(b){b.onclick=function(){setTf(b.dataset.tf)}});
 document.querySelectorAll("[data-range]").forEach(function(b){b.onclick=function(){
  document.querySelectorAll("[data-range]").forEach(function(o){o.classList.toggle("active",o===b)});
  var n=parseInt(b.dataset.range,10);fit(n||candles().length);draw()}});
 document.getElementById("trendTf").onchange=function(){setTf(this.value)};
-document.getElementById("drawTrend").onclick=showPlan;
-document.getElementById("drawTrend2").onclick=showPlan;
-xBtn.onclick=clearPlan;
-document.getElementById("irisX2").onclick=clearPlan;
+document.getElementById("drawTrend").onclick=toggleTrend;
+document.getElementById("drawTrend2").onclick=toggleTrend;
+xBtn.onclick=hideTrend;
+document.getElementById("irisX2").onclick=hideTrend;
 document.getElementById("emaBtn").onclick=function(){showEma=!showEma;this.classList.toggle("active",showEma);draw()};
 document.getElementById("crossBtn").onclick=function(){showCross=!showCross;this.classList.toggle("active",showCross);draw()};
 ["zoomInBtn","zoomInBtn2"].forEach(function(id){document.getElementById(id).onclick=function(){zoomCenter(0.7)}});
@@ -787,7 +803,7 @@ function loadLiveCandles(){
   var src=document.getElementById("candleSrc");if(src)src.textContent=candleInfo+" Đường vàng LIVE: spot gold-api.com mỗi 15 giây.";
   var bn=document.getElementById("candleBanner");if(bn)bn.style.display="none";
   if(livePx==null)onLivePrice(spot,new Date().toISOString());
-  showPlan();legend(candles()[candles().length-1]);
+  refreshPlan();legend(candles()[candles().length-1]);
   return {spot:spot,offset:offset};
  }).catch(function(e){
   candlesLive=false;
@@ -798,13 +814,13 @@ function loadLiveCandles(){
   draw();throw e;
  });
 }
-showPlan();legend(candles()[candles().length-1]);
+refreshPlan();legend(candles()[candles().length-1]);
 loadLiveCandles().catch(function(){});setInterval(function(){loadLiveCandles().catch(function(){})},60000);
 if(window.__irisLive)onLivePrice(window.__irisLive.price,window.__irisLive.at);
 window.__irisChart={getView:function(){return Object.assign({},view)},
  getPlan:function(){return plan},zoomIn:function(){zoomCenter(0.7)},
  zoomOut:function(){zoomCenter(1.43)},reset:function(){fit();draw()},
  anchorXY:function(){return plan?{x:X(plan.p1[0]),y:Y(plan.p1[1]),x2:X(plan.p2[0]),y2:Y(plan.p2[1])}:null},
- visibleCandles:visibleCandles,getData:function(){return DATA},getCandleInfo:function(){return{info:candleInfo,offset:candleOffset,live:candlesLive}},loadLiveCandles:loadLiveCandles,setTf:setTf,getLive:function(){return{price:livePx,at:liveAt,open:liveOpen,high:liveHigh,low:liveLow}},liveY:function(){return livePx==null?null:Y(livePx)},setLiveForTest:onLivePrice};
+ visibleCandles:visibleCandles,getData:function(){return DATA},getCandleInfo:function(){return{info:candleInfo,offset:candleOffset,live:candlesLive}},loadLiveCandles:loadLiveCandles,setTf:setTf,getLive:function(){return{price:livePx,at:liveAt,open:liveOpen,high:liveHigh,low:liveLow}},liveY:function(){return livePx==null?null:Y(livePx)},setLiveForTest:onLivePrice,isTrendVisible:function(){return trendVisible},toggleTrend:toggleTrend,hideTrend:hideTrend};
 })();
 </script></body></html>
