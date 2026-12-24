@@ -520,6 +520,8 @@ var DATA={"5":[[1797959700,3595.9,3596.3,3592.4,3593.8],[1797960000,3593.3,3594.
 var TFNAME={"5":"5m","15":"15m","60":"1h","240":"4h"};
 var cv=document.getElementById("irisChart"),xBtn=document.getElementById("irisX"),prop=document.getElementById("irisProposal");
 var tf="15",view=null,plan=null,showEma=false,showCross=true,cross=null;
+// v16: nen theo chi so nen (nen thoi gian nghi cuoi tuan/ngay nhu TradingView) de chart khong bi khoang trong mat khuc
+var ORIG={};Object.keys(DATA).forEach(function(k){ORIG[k]=DATA[k].map(function(c){return c[0]});var st=parseInt(k,10)*60;DATA[k].forEach(function(c,i){c[0]=i*st})});
 var pointers={},drag=null,pinch=null;
 var R=72,B=28;
 function candles(){return DATA[tf]}
@@ -592,7 +594,7 @@ function draw(){
   x.fillStyle="#787b86";x.fillText(p.toFixed(2),PW+8,y+4)}
  for(var k=0;k<=6;k++){var t=view.t0+(view.t1-view.t0)*k/6;
   x.strokeStyle="#1e222d";x.beginPath();x.moveTo(X(t),0);x.lineTo(X(t),PH);x.stroke();
-  var d=new Date(t*1000),lab=(tf==="240"||tf==="60")?d.getDate()+"/"+(d.getMonth()+1):d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
+  var _idx=Math.max(0,Math.min(ORIG[tf].length-1,Math.round(t/st))),_ot=ORIG[tf][_idx]+(Math.round(t/st)-_idx)*st,d=new Date(_ot*1000),lab=(tf==="240"||tf==="60")?d.getDate()+"/"+(d.getMonth()+1):d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
   x.fillStyle="#787b86";x.fillText(lab,Math.min(PW-34,Math.max(2,X(t)-14)),H-9)}
  var bw=Math.max(1,PW/((view.t1-view.t0)/st)*0.65);
  cs.forEach(function(c){if(c[0]<view.t0-st||c[0]>view.t1)return;var up=c[4]>=c[1];
@@ -634,6 +636,12 @@ function draw(){
   x.fillStyle="#22c55e";x.beginPath();x.arc(X(plan.touchT),Y(plan.touch),5,0,7);x.fill();
   x.font="bold 12px sans-serif";x.fillText("CHẠM TRENDLINE "+plan.touch.toFixed(1)+" → ĐẢO CHIỀU",Math.min(PW-260,X(plan.touchT)+8),Y(plan.touch)-10);
   x.fillText(plan.tp.toFixed(1),X(plan.tpT)+6,Y(plan.tp)+4);
+  // v17: vung do = SL, vung xanh = TP nhu mau 3T Long gui
+  var bx1=X(plan.touchT),bx2=X(plan.tpT);
+  x.fillStyle="rgba(239,83,80,.20)";x.fillRect(bx1,Y(plan.sl),bx2-bx1,Y(plan.entry)-Y(plan.sl));
+  x.fillStyle="rgba(38,166,154,.20)";x.fillRect(bx1,Y(plan.entry),bx2-bx1,Y(plan.tp)-Y(plan.entry));
+  x.font="bold 12px sans-serif";x.fillStyle="#ef5350";x.fillText("VÙNG SL",bx1+6,Y(plan.sl)+16);
+  x.fillStyle="#26a69a";x.fillText("VÙNG TP",bx1+6,Y(plan.tp)-8);
   hline(plan.entry,"#38bdf8","ENTRY chạm trend "+plan.entry.toFixed(1));
   hline(plan.tp,"#34d399","TP "+plan.tp.toFixed(1));
   hline(plan.sl,"#fb7185","SL / take loss "+plan.sl.toFixed(1));
