@@ -176,7 +176,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <span class="clock" id="tvClock"></span><span class="clock">UTC+7</span>
   </div>
 </div>
-<p class="tvNote"><b>Nến live:</b> PAXG/USDT Binance (data-api.binance.vision) 5m/15m/30m/1h/4h/D/W/M, cộng offset = spot gold-api.com − close PAXG mới nhất vào mọi OHLC để neo về thang XAUUSD spot; offset + giờ cập nhật ghi ngay trên chart, refresh nến mỗi 60 giây. Đây là nến PAXG quy đổi, <b>không phải nến MT5</b>. Đường vàng LIVE + giá pill lấy spot gold-api.com mỗi <b>15 giây</b>, neo đúng trục giá khi zoom/pan. Feed TradingView ICE/MT5 có thể chênh spot — hai nguồn không trộn thành một số.<br><b>Kịch bản v23:</b> Iris tự kẻ master từ 2 swing rõ nhất của từng khung, băng ngang gần giá, giao điểm chéo × băng là vùng entry ưu tiên; chạm trendline đảo chiều, zigzag 2 nhánh GIỮ/VỠ, hộp đỏ entry→SL ngoài invalidation, hộp xanh entry→TP bậc thang kèm RR, chấm điểm kèo 0–100 theo rulebook. Điểm ≥75 + trigger mới đủ ngưỡng demo/báo Long; giữa biên hoặc điểm thấp là WAIT, không bịa kèo. Trang không tự mở lệnh thật.<br><b>Zoom:</b> lăn chuột, pinch, ＋/－, double-click, kéo trục giá/thời gian, kéo chart để pan. Trendline mặc định ẩn khi mở chart, bấm “Kẻ trendline” mới hiện; neo (thời gian, giá); bấm lại nút, × hoặc 🗑 để ẩn.</p>
+
 </section>
 
 
@@ -1008,7 +1008,7 @@ function loadLiveCandles(){
   });
   candlesLive=true;
   var now=new Date().toLocaleTimeString("vi-VN",{hour12:false});
-  candleInfo="Nến PAXG Binance quy đổi offset "+(offset>=0?"+":"")+offset.toFixed(2)+" về spot gold-api.com "+spot.toFixed(2)+", cập nhật "+now+" (giờ máy), refresh nến 60 giây — không phải nến MT5."+offsetWarn;
+  candleInfo="";
   var src=document.getElementById("candleSrc");if(src)src.textContent=candleInfo+" Đường vàng LIVE: spot gold-api.com mỗi 15 giây.";
   var bn=document.getElementById("candleBanner");if(bn)bn.style.display="none";
   if(livePx==null)onLivePrice(spot,new Date().toISOString());
