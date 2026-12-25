@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRIS TERMINAL v23 — XAUUSD Trendline Desk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iris">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#07090d;color:#eef2f7;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 420px at 85% -10%,#f5c54233,transparent 60%),radial-gradient(600px 500px at -10% 40%,#7c3aed2b,transparent 60%);pointer-events:none}
+a{color:#f5c542}.wrap{position:relative;max-width:1240px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:13px;overflow:hidden;flex:0 0 auto;background:#0b1220}.mark img{width:100%;height:100%;display:block;object-fit:cover}
+.brand b{font-size:19px;letter-spacing:.14em}.brand small{display:block;color:#93a1b5;letter-spacing:.08em;margin-top:2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{text-decoration:none;color:#cbd5e1;border:1px solid #263244;padding:8px 12px;border-radius:999px;font-size:13px;background:#0d121bcc}
+.hero{display:grid;grid-template-columns:1.55fr .85fr;gap:16px}
+.panel{background:linear-gradient(180deg,#101722e8,#0b1018f2);border:1px solid #263244;border-radius:24px;padding:20px;box-shadow:0 24px 70px #0008}
+.eyebrow{color:#f5c542;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(34px,5vw,64px);line-height:.95;margin:10px 0 12px;letter-spacing:-.04em}h1 em{color:#f5c542;font-style:normal}
+.sub{color:#a8b5c7;line-height:1.65;max-width:680px}
+.priceRow{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:18px 0 6px}#px{font-size:clamp(42px,6vw,72px);font-weight:950;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.pill{border:1px solid #f5c54266;color:#f5c542;background:#f5c54214;padding:7px 11px;border-radius:999px;font-weight:800;font-size:12px}
+.pill.red{color:#fb7185;border-color:#fb718566;background:#fb718514}.pill.green{color:#34d399;border-color:#34d39966;background:#34d39914}
+#pxMeta{color:#7f8da1;font-size:12px;margin-bottom:12px}
+canvas{width:100%;height:330px;display:block;background:#080d14;border:1px solid #1e2a3a;border-radius:18px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:#93a1b5;font-size:12px;margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.iris{display:flex;flex-direction:column;gap:14px}.orbWrap{display:flex;gap:15px;align-items:center}
+.orb{width:92px;height:92px;flex:0 0 auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff7d6,#f5c542 34%,#7c3aed 78%);box-shadow:0 0 0 8px #f5c54214,0 0 55px #f5c54255;position:relative}
+.orb:after{content:"";position:absolute;inset:29px 20px;background:#0b1018;border-radius:999px;box-shadow:inset 0 0 0 2px #ffffff22}
+.orb i{position:absolute;z-index:2;top:40px;width:9px;height:9px;border-radius:50%;background:#fff}.orb i:first-child{left:31px}.orb i:last-child{right:31px}
+.iris h2{margin:0;font-size:28px}.iris p{color:#a8b5c7;line-height:1.6;margin:6px 0}
+.feed{display:grid;gap:9px}.feed div{border:1px solid #263244;background:#0d141f;border-radius:15px;padding:11px 12px}.feed b{color:#f5c542}.feed span{display:block;color:#93a1b5;font-size:13px;line-height:1.45;margin-top:3px}
+.section{margin-top:16px}.sectionHead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:4px 2px 12px}.sectionHead h2{margin:0;font-size:26px}.sectionHead p{margin:0;color:#93a1b5}
+.scenarios{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.scenario{position:relative;overflow:hidden}.scenario:before{content:attr(data-n);position:absolute;right:12px;top:2px;font-size:58px;font-weight:950;color:#ffffff0d}
+.scenario h3{margin:8px 0}.scenario p{color:#a8b5c7;line-height:1.6}.big{font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}.gold{color:#f5c542}.red{color:#fb7185}.green{color:#34d399}
+.ladder{display:grid;gap:8px}.rung{display:grid;grid-template-columns:130px 1fr auto;gap:12px;align-items:center;border:1px solid #263244;border-radius:15px;padding:12px;background:#0d141f}.bar{height:8px;border-radius:99px;background:#1e2a3a;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#fb7185)}
+.demoGrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px}.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:#93a1b5}
+input,select,textarea{width:100%;margin-top:5px;background:#080d14;color:#fff;border:1px solid #2a394f;border-radius:12px;padding:11px;font:inherit}
+.wide{grid-column:1/-1}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer;background:#f5c542;color:#171106}button.ghost{background:#101722;color:#eef2f7;border:1px solid #2a394f}
+.warn{border-left:3px solid #f5c542;background:#f5c54210;padding:11px 12px;color:#d8c58a;border-radius:0 12px 12px 0;line-height:1.55;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:9px 6px;border-bottom:1px solid #223047;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:#7f8da1}
+.scroll{overflow-x:auto}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid #263244;border-radius:15px;padding:12px;background:#0d141f}.stat b{font-size:21px;display:block}.stat span{color:#7f8da1;font-size:12px}
+footer{color:#718096;text-align:center;padding:26px;font-size:12px;line-height:1.6}
+@media(max-width:900px){.hero,.demoGrid{grid-template-columns:1fr}.scenarios{grid-template-columns:1fr 1fr}.nav{display:none}}
+@media(max-width:560px){.scenarios,.form,.stats{grid-template-columns:1fr}.rung{grid-template-columns:92px 1fr}.rung b{display:none}canvas{height:260px}}
+
+.tvPanel{margin-bottom:16px;padding:14px}.tvHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 4px 12px}.tvHead h2{margin:4px 0 0;font-size:28px}.tfBtns{display:flex;gap:8px}.tfBtns button{padding:9px 14px;background:#101722;color:#eef2f7;border:1px solid #2a394f}.tfBtns button.active{background:#f5c542;color:#171106;border-color:#f5c542}
+#irisChart{height:560px;width:100%;display:block;cursor:grab;touch-action:none;border:1px solid #263244;border-radius:18px;overflow:hidden;background:#0b1018}.tvNote{color:#7f8da1;font-size:12px;margin:10px 4px 2px;line-height:1.5}
+@media(max-width:700px){#irisChart{height:430px}.tvHead h2{font-size:23px}}
+/* v6: chart ghim khi cuộn */
+.tvPanel{position:sticky;top:8px;z-index:60;transition:padding .25s ease,box-shadow .25s ease}
+.tvPanel.stuck{padding:10px;box-shadow:0 18px 50px #000c}
+.tvPanel.stuck .tvHead{margin-bottom:8px}.tvPanel.stuck .tvHead h2{font-size:19px}
+.tvPanel.stuck .tvNote{display:none}
+.tvPanel.stuck #irisChart{height:min(38vh,340px)}
+.tvPanel.unpinned{position:relative;top:auto}
+#pinBtn{padding:9px 14px}
+@media(max-width:700px){.tvPanel{top:4px}.tvPanel.stuck #irisChart{height:min(34vh,260px)}.tvPanel.stuck .tvHead h2{font-size:16px}}
+.ruleBox{border:1px solid #f5c54255;background:#f5c5420d;border-radius:16px;padding:13px;margin-top:14px;line-height:1.6}
+.ruleBox b{color:#f5c542}.ruleBox ul{margin:8px 0;padding-left:19px;color:#cbd5e1}
+#ruleStatus{font-weight:900}.ruleOk{color:#34d399}.ruleWait{color:#f5c542}.ruleNo{color:#fb7185}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.teachGrid{display:grid;grid-template-columns:.95fr 1.05fr;gap:16px}
+#kbText{min-height:130px;resize:vertical;line-height:1.55}
+#kbDrop{border:1.5px dashed #f5c54277;background:#f5c5420d;border-radius:16px;padding:18px;text-align:center;color:#d8c58a;cursor:pointer;line-height:1.55}
+#kbDrop.drag{background:#f5c54222;border-color:#f5c542}
+#kbPreview{display:none;max-width:100%;max-height:280px;border-radius:14px;border:1px solid #2a394f;margin-top:12px}
+.kbList{display:grid;gap:11px;max-height:720px;overflow:auto;padding-right:2px}
+.kbItem{border:1px solid #263244;background:#0d141f;border-radius:16px;padding:13px}
+.kbItem time{color:#7f8da1;font-size:12px}.kbItem p{white-space:pre-wrap;line-height:1.6;color:#dbe4f0;margin:7px 0}
+.kbItem img{max-width:100%;max-height:360px;border-radius:12px;border:1px solid #263244;display:block;margin-top:8px}
+.kbEmpty{color:#93a1b5;border:1px dashed #2a394f;border-radius:16px;padding:18px;line-height:1.6}
+.kbMeta{color:#7f8da1;font-size:12px;line-height:1.55;margin-top:10px}
+@media(max-width:900px){.teachGrid{grid-template-columns:1fr}}
+
+/* v7: kiến thức Telegram */
+.learnGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.learnCard h3{margin:8px 0;font-size:22px}.learnCard p,.learnCard li{color:#a8b5c7;line-height:1.65}
+.learnCard ul,.learnCard ol{margin:8px 0;padding-left:20px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.flow span{border:1px solid #f5c54266;background:#f5c54214;color:#f5c542;border-radius:999px;padding:7px 11px;font-weight:900;font-size:13px}
+.flow i{align-self:center;color:#7f8da1;font-style:normal}
+.hardRule{border:1px solid #fb718566;background:#fb718512;border-radius:16px;padding:13px;line-height:1.6;color:#fecdd3}
+.hardRule b{color:#fb7185}
+@media(max-width:900px){.learnGrid{grid-template-columns:1fr}}
+
+.tvWrap{position:relative}
+#irisX{position:absolute;top:10px;right:10px;z-index:6;display:none;width:36px;height:36px;border-radius:50%;border:1px solid #fb7185;background:#1a0b12;color:#fb7185;font-size:20px;cursor:pointer}
+.trendBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+#candleBanner{display:none;background:#7f1d1d;color:#fff;border:2px solid #ef4444;border-radius:12px;padding:12px 14px;font-weight:900;margin:10px 0}
+.trendBar select,.trendBar button{padding:10px 14px;border-radius:12px;border:1px solid #263244;background:#0b1018;color:#e5edf7}
+#drawTrend{background:#f5c542;color:#111;font-weight:800;border:0;cursor:pointer}
+#irisProposal{display:none;border:1px solid #f5c54266;background:#f5c54212;border-radius:14px;padding:12px;line-height:1.6;margin:10px 0}
+
+/* v20: nen live PAXG Binance quy doi offset ve spot gold-api, trendline tu vung gia hien tai, zoom that, neo mot khung */
+.tvPanel{padding:10px}
+.tvForm{background:#131722;border:1px solid #2a2e39;border-radius:10px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,Ubuntu,sans-serif;color:#d1d4dc}
+.tvTop{display:flex;align-items:center;gap:2px;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid #2a2e39;background:#131722}
+.tvTop button{background:transparent;color:#d1d4dc;border:0;border-radius:6px;padding:7px 10px;font-size:14px;font-weight:600;cursor:pointer}
+.tvTop button:hover{background:#2a2e39}.tvTop button.active{background:#2962ff;color:#fff}
+.tvTop .sep{width:1px;height:24px;background:#2a2e39;margin:0 6px}
+.tvTop .spacer{flex:1}
+#drawTrend{background:#f5c542;color:#111;font-weight:800}
+#pinBtn{background:transparent;color:#d1d4dc;border:1px solid #2a2e39;border-radius:6px;padding:7px 10px;font-size:13px;cursor:pointer}
+.tvBody{display:flex}
+.tvLeft{width:52px;flex:0 0 52px;border-right:1px solid #2a2e39;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;background:#131722}
+.tvLeft button{width:40px;height:40px;background:transparent;color:#d1d4dc;border:0;border-radius:6px;font-size:19px;cursor:pointer;line-height:1}
+.tvLeft button:hover{background:#2a2e39}.tvLeft button.active{background:#2962ff;color:#fff}
+.tvLeft .sep{width:28px;height:1px;background:#2a2e39;margin:5px 0}
+.tvMain{flex:1;min-width:0;position:relative}
+#irisChart{height:560px;border:0;border-radius:0;background:#131722;cursor:crosshair}
+.tvLegend{position:absolute;top:10px;left:12px;z-index:5;pointer-events:none;font-size:14px;line-height:1.5;text-shadow:0 1px 3px #000}
+.tvLegend .sym{font-size:16px;font-weight:600;color:#fff}
+.tvLegend .ohlc{color:#d1d4dc;font-variant-numeric:tabular-nums}.tvLegend .up{color:#26a69a}.tvLegend .dn{color:#ef5350}
+.tvLegend .src{color:#787b86;font-size:12px}
+.tvZoomCtl{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;display:flex;gap:2px;background:#1e222d;border:1px solid #2a2e39;border-radius:8px;padding:3px;box-shadow:0 4px 16px #000a}
+.tvZoomCtl button{background:transparent;color:#d1d4dc;border:0;border-radius:6px;min-width:38px;height:34px;font-size:19px;cursor:pointer}
+.tvZoomCtl button:hover{background:#2a2e39}
+.tvBottom{display:flex;align-items:center;gap:2px;flex-wrap:wrap;padding:5px 8px;border-top:1px solid #2a2e39;background:#131722;font-size:13px}
+.tvBottom button{background:transparent;color:#d1d4dc;border:0;border-radius:6px;padding:6px 9px;font-size:13px;cursor:pointer}
+.tvBottom button:hover{background:#2a2e39}.tvBottom button.active{color:#2962ff;font-weight:700}
+.tvBottom .spacer{flex:1}.tvBottom .clock{color:#787b86;font-variant-numeric:tabular-nums}
+#zoomInfo{color:#f5c542;font-weight:700}
+.tvPanel.stuck #irisChart{height:min(62vh,500px)}
+.tvPanel.stuck .tvHead h2{font-size:19px}
+@media(max-width:700px){#irisChart{height:440px}.tvLeft{width:44px;flex-basis:44px}.tvLegend .sym{font-size:14px}.tvPanel.stuck #irisChart{height:min(58vh,420px)}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><div class="mark"><img src="icon-192.png" alt="Logo robot Iris" width="44" height="44"></div><div><b>IRIS TERMINAL</b><small>XAUUSD · TRENDLINE · DEMO</small></div></div>
+<nav class="nav"><a href="#liveChart">Chart XAUUSD</a><a href="#chart">Vùng giá</a><a href="#scenario">Kịch bản</a><a href="#irisLearn">Iris học</a><a href="#demo">Lệnh demo</a><a href="#journal">Nhật ký</a><a href="#teachIris">Dạy Iris</a></nav></header>
+
+
+<section class="panel tvPanel" id="liveChart" aria-label="Chart XAUUSD">
+<div class="tvHead"><div><div class="eyebrow">Chart XAUUSD · form TradingView · một khung duy nhất</div><h2>XAUUSD — Iris kẻ trendline neo thẳng tại đây</h2></div>
+<div class="tfBtns"><button type="button" id="pinBtn" class="active" aria-pressed="true">📌 Chart đang ghim</button></div></div>
+<div class="trendBar"><label>Khung Iris kẻ: <select id="trendTf"><option value="5">5m</option><option value="15" selected>15m</option><option value="30">30m</option><option value="60">1h</option><option value="240">4h</option><option value="1440">D</option><option value="10080">W</option><option value="43200">M</option></select></label><span>v23 tự kẻ từ swing thật theo rulebook (master + đường phụ + băng + giao điểm + zigzag 2 nhánh + hộp SL/TP + điểm kèo 0–100). Mặc định ẩn trendline khi mở chart — bấm “Kẻ trendline” mới hiện. Neo (thời gian, giá) — zoom/pan không dịch khỏi nến. Fibonacci chỉ hiện ở W/M.</span></div>
+<div id="candleBanner" role="alert" style="display:block;background:#713f12;border-color:#f5c542">Đang tải nến live PAXG Binance quy đổi về spot gold-api.com…</div><div id="irisProposal" role="status"></div>
+<div class="tvForm">
+  <div class="tvTop" role="toolbar" aria-label="Thanh công cụ chart">
+    <button type="button" data-tf="5">5m</button><button type="button" data-tf="15" class="active">15m</button><button type="button" data-tf="30">30m</button><button type="button" data-tf="60">1h</button><button type="button" data-tf="240">4h</button><button type="button" data-tf="1440">D</button><button type="button" data-tf="10080">W</button><button type="button" data-tf="43200">M</button>
+    <span class="sep"></span><button type="button" id="emaBtn" title="Bật/tắt EMA 20/50">📈 Các chỉ báo</button>
+    <span class="spacer"></span>
+    <button type="button" id="drawTrend" aria-pressed="false">Kẻ trendline</button>
+  </div>
+  <div class="tvBody">
+    <div class="tvLeft" role="toolbar" aria-label="Công cụ vẽ">
+      <button type="button" id="crossBtn" class="active" title="Crosshair">✛</button>
+      <button type="button" id="drawTrend2" title="Iris kẻ trendline neo nến">╱</button>
+      <span class="sep"></span>
+      <button type="button" id="zoomInBtn" title="Zoom in (phóng to)">＋</button>
+      <button type="button" id="zoomOutBtn" title="Zoom out (thu nhỏ)">－</button>
+      <button type="button" id="zoomResetBtn" title="Reset zoom / fit chart">⟲</button>
+      <span class="sep"></span>
+      <button type="button" id="irisX2" title="Gỡ trendline Iris">🗑</button>
+    </div>
+    <div class="tvMain tvWrap">
+      <div class="tvLegend"><div class="sym">🟡 Vàng / Đô la Mỹ · <span id="legendTf">15m</span> · Iris</div>
+      <div class="ohlc" id="legendOhlc">—</div>
+      <div class="src" id="candleSrc">Nến: đang tải PAXG Binance quy đổi offset về spot gold-api.com… · Đường vàng LIVE: spot gold-api.com mỗi 15 giây</div></div>
+      <canvas id="irisChart"></canvas>
+      <button type="button" id="irisX" title="Gỡ trendline Iris" aria-label="Gỡ trendline Iris">×</button>
+      <div class="tvZoomCtl"><button type="button" id="zoomOutBtn2" title="Zoom out">−</button><button type="button" id="zoomResetBtn2" title="Reset zoom">⟲</button><button type="button" id="zoomInBtn2" title="Zoom in">+</button></div>
+    </div>
+  </div>
+  <div class="tvBottom">
+    <button type="button" data-range="110" class="active">Mặc định</button>
+    <button type="button" data-range="40">40 nến</button>
+    <button type="button" data-range="80">80 nến</button>
+    <button type="button" data-range="160">160 nến</button>
+    <button type="button" data-range="0">Tất cả</button>
+    <span class="spacer"></span><span id="zoomInfo"></span><span class="sep"></span>
+    <span class="clock" id="tvClock"></span><span class="clock">UTC+7</span>
+  </div>
+</div>
+
+</section>
+
+
+<section class="hero" id="chart">
+<div class="panel">
+<div class="eyebrow">Bàn luật của Long · không phải lệnh sàn</div>
+<h1>Vàng đang ở đâu<br>trong <em>trendline?</em></h1>
+<p class="sub">Iris theo dõi một kịch bản duy nhất, chờ giá về đúng vùng, cắt lỗ nhỏ khi sai. Không đuổi giá. Không hứa lợi nhuận.</p>
+<div class="priceRow"><div id="px">—</div><span class="pill red" id="statePill">WAIT · TRÊN CẢN 3650 · PLAN SELL CŨ HỦY</span></div>
+<div id="pxMeta">Đang lấy giá LIVE spot từ gold-api.com (cập nhật mỗi 15 giây)… TradingView ICE của Long lúc 13:24 24/12/2026 là 3.658,29 — feed ICE/MT5 có thể chênh spot khoảng 8,5, không trộn hai nguồn.</div>
+<canvas id="chartCanvas" width="1000" height="430" aria-label="Biểu đồ vùng giá XAUUSD"></canvas>
+<div class="legend"><span><i class="dot" style="background:#f5c542"></i>Giá</span><span><i class="dot" style="background:#fb7185"></i>Cản cũ 3640–3650 · đã phá</span><span><i class="dot" style="background:#38bdf8"></i>Retest 3650 · vùng giá hiện tại là spot LIVE</span><span><i class="dot" style="background:#34d399"></i>TP 3450 / đáy 3425</span></div>
+</div>
+
+<aside class="panel iris">
+<div class="orbWrap"><div class="orb"><i></i><i></i></div><div><div class="eyebrow">Muse đang học</div><h2>Iris nhận kiến thức</h2><p>Mỗi ngày: 2 video trendline, đối chiếu kịch bản cao thủ, ghi lại điều đúng/sai.</p></div></div>
+<div class="feed">
+<div><b>Nukida Trading</b><span>YouTube · học bằng summary/transcript, đúc kết thành luật riêng.</span></div>
+<div><b>3T GROUP</b><span>Telegram @Group3TTrading · XAU hồi 4075 rồi giảm 3280, đối chiếu thực tế.</span></div>
+<div><b>Đường giá là tất cả</b><span>Telegram 2026 · vẽ trước tin, trendline chéo + hỗ trợ/kháng cự ngang, đóng nến xác nhận, 2 kịch bản.</span></div>
+<div><b>Ăn chắc mặc bền</b><span>Telegram 2026 · xu hướng → phía đánh → vùng entry, stoploss tuyệt đối, ít kèo chất lượng.</span></div>
+<div><b>View hiện tại</b><span>13:24 24/12/2026 giá ICE 3.658,29 đã phá cản 3640–3650, chạm SL 3658 của plan sell cũ: plan SELL demo cũ HỦY, không sell đuổi. WAIT chờ retest 3650 — giữ được thì bias đổi, vỡ lại + nến 15m từ chối mới xét lại.</span></div>
+<div><b>Luật cứng</b><span>Chỉ demo/paper. Thủng 3425 thì bỏ view tích lũy, viết lại kịch bản.</span></div>
+</div>
+<div class="warn">Iris thông báo entry demo kèm hướng, TP, SL và điều kiện hủy. Long tự quyết định mọi lệnh thật ngoài trang này.</div>
+</aside>
+</section>
+
+<section class="section" id="scenario"><div class="sectionHead"><h2>Một kịch bản, tám khung</h2><p>M/W định hướng lớn · D chốt bias ngày · 4h/1h giữ kỷ luật · 30m/15m/5m chọn điểm</p></div>
+<div class="scenarios">
+<article class="panel scenario" data-n="M"><div class="eyebrow">Khung tháng · M</div><h3>Xu hướng tháng, đích xa</h3><div class="big gold">3650</div><p>M chỉ định hướng và đích xa, không lấy entry tháng. Đóng tháng giữ trên 3650 thì cấu trúc lớn nghiêng lên; vỡ 3650 vẫn phải chờ W/D/15m xác nhận, thủng 3425 mới hủy view tích lũy.</p></article>
+<article class="panel scenario" data-n="W"><div class="eyebrow">Khung tuần · W</div><h3>Vùng tuần quyết định</h3><div class="big gold">3650 / 3425</div><p>Tuần giữ trên 3650: cản cũ thành hỗ trợ tuần. Tuần đóng dưới 3650: bias tuần yếu lại, chờ D/15m xác nhận trước khi xét sell. Đáy 3425 là mốc hủy view.</p></article>
+<article class="panel scenario" data-n="D"><div class="eyebrow">Khung ngày · D</div><h3>Bias ngày + retest 3650</h3><div class="big">3650</div><p>Đóng D trên 3650 giữ bias lên của ngày; đóng D dưới 3650 là cảnh báo vỡ retest. Entry vẫn chờ nến 15m xác nhận, D không tự mở lệnh.</p></article>
+<article class="panel scenario" data-n="15"><div class="eyebrow">15 phút · hôm nay</div><h3>WAIT chờ retest 3650</h3><div class="big">3650</div><p>Giá đã trên cản cũ 3640–3650, không sell đuổi. Retest 3650 giữ được thì bias đổi; vỡ lại + nến 15m từ chối mới xét lại.</p></article>
+<article class="panel scenario" data-n="5"><div class="eyebrow">5 phút</div><h3>Nhịp retest trong phiên</h3><div class="big">3650</div><p>5m chỉ canh phản ứng nhanh tại retest, xác nhận vẫn cần đóng 15m. Không đuổi giá, không giữ lệnh qua tin.</p></article>
+<article class="panel scenario" data-n="1H"><div class="eyebrow">1 giờ</div><h3>Cản cũ đã phá</h3><div class="big red">3640–3650</div><p>ICE 3.658,29 lúc 13:24 24/12/2026 đã vượt vùng này và chạm SL 3658. Không còn trạng thái canh sell tại cản.</p></article>
+<article class="panel scenario" data-n="4H"><div class="eyebrow">4 giờ · dài hạn</div><h3>Plan SELL cũ HỦY</h3><div class="big green">WAIT</div><p>SL 3658 đã chạm theo feed ICE nên kịch bản sell tại cản bị hủy. Chờ retest 3650 và xác nhận 15m mới viết plan mới.</p></article>
+</div></section>
+
+<section class="section panel"><div class="sectionHead"><h2>Thang giá quyết định</h2><p>Từ cản xuống đáy</p></div>
+<div class="ladder">
+<div class="rung"><span class="red">3640–3650</span><div class="bar"><i style="width:96%"></i></div><b>CẢN CŨ ĐÃ PHÁ · SELL CŨ HỦY</b></div>
+<div class="rung"><span>3650</span><div class="bar"><i style="width:88%"></i></div><b>RETEST · GIỮ/VỠ QUYẾT ĐỊNH</b></div>
+<div class="rung"><span class="green">3450</span><div class="bar"><i style="width:38%"></i></div><b>TP KỲ VỌNG</b></div>
+<div class="rung"><span class="gold">3425</span><div class="bar"><i style="width:28%"></i></div><b>ĐÁY · MỐC HỦY VIEW</b></div>
+</div></section>
+
+
+<section class="section" id="irisLearn"><div class="sectionHead"><h2>Iris học từ Telegram 2026</h2><p>Đường giá là tất cả · Ăn chắc mặc bền · đúc kết thành luật riêng</p></div>
+<div class="learnGrid">
+<article class="panel learnCard">
+<div class="eyebrow">Đường giá là tất cả</div><h3>Vẽ trước tin, giá xác nhận sau</h3>
+<p>Trendline không phải lời tiên đoán bắt giá chạy theo. Đó là bản đồ quyết định vẽ sẵn: giá giữ đường thì giữ view/gồng lãi, đóng nến xuyên đường thì sai — cắt hoặc lật kịch bản.</p>
+<ul>
+<li><b>Nối đỉnh/đáy swing thật:</b> trendline chéo đi cùng hỗ trợ/kháng cự ngang; điểm vào tốt nhất tại giao điểm hoặc retest.</li>
+<li><b>Độ dốc nói tính chất:</b> dốc đứng = dễ kiệt sức, đóng dưới là thiên sell; dốc thoải dài = đỡ cấu trúc cuối cùng; ngang = sideway, TP chỉ tới biên đối diện (40–50), giữa biên ngồi cash.</li>
+<li><b>Xác nhận bằng đóng nến</b> (9h / H2 / D1), không tính râu nến quét thanh khoản. Lấy lại vùng trước tin CPI/PPI thì xét lật bias.</li>
+<li><b>Luôn 2 kịch bản</b> (xanh/cam): giữ trendline → tiếp diễn; phá + đóng xuyên → về hỗ trợ/kháng cự kế tiếp. Mốc hủy viết trước khi vào.</li>
+<li><b>Macro là bộ lọc, không phải cò:</b> DXY, yield, CPI/PPI/Fed, dầu/Hormuz, dòng ETF/SPDR giải thích xác suất phá đường — nhưng vẫn chờ đường giá xác nhận.</li>
+</ul>
+</article>
+<article class="panel learnCard">
+<div class="eyebrow">Ăn chắc mặc bền</div><h3>Ít kèo, đúng vùng, stoploss tuyệt đối</h3>
+<div class="flow"><span>1 · Xu hướng</span><i>→</i><span>2 · Phía đánh</span><i>→</i><span>3 · Vùng entry</span><i>→</i><span>4 · Stoploss</span><i>→</i><span>5 · TP</span><i>→</i><span>6 · Chờ</span></div>
+<p>Đa số làm ngược: tìm điểm vào trước rồi mới hỏi xu hướng. Iris làm đúng thứ tự — khung tuần/4h định bias và trendline đỏ cấu trúc, đường xanh là kịch bản có hồi về vùng, 15m/5m chỉ canh thời điểm trong kênh.</p>
+<ul>
+<li>Chỉ đánh <b>một phía theo xu hướng</b>, tại vùng đã kẻ sẵn; giá phải về vùng, không đuổi nến xanh, không bắt đáy khi cấu trúc chưa rõ.</li>
+<li>Giao dịch rút gọn 2 bước: <b>điểm vào</b> và <b>điểm ra</b> định trước. Ngoài hai điểm đó, đứng ngoài cũng là một vị thế.</li>
+<li>Ít kèo chất lượng, giữ vốn là ưu tiên; ghi nhật ký trung thực độ đúng của kế hoạch và kỷ luật tuân thủ, không chỉ nhìn kết quả từng lệnh.</li>
+</ul>
+<div class="hardRule"><b>STOPLOSS TUYỆT ĐỐI:</b> SL đặt ngoài trendline/vùng invalidation và không dời ra xa để gồng. Sai kịch bản là cắt nhỏ; chỉ dời SL theo hướng bảo vệ vốn khi giá đã chạy đúng.</div>
+</article>
+</div>
+<div class="panel learnCard" style="margin-top:16px">
+<div class="eyebrow">Luật trendline riêng của Iris</div><h3>HTF kẻ đường · biên chờ giá · đóng nến quyết định</h3>
+<ol>
+<li>Tuần/D1/4h: kẻ trendline cấu trúc + biên hỗ trợ/kháng cự, viết 2 kịch bản và mốc hủy.</li>
+<li>1h: xác định vùng giao nhau/retest; giữa biên = WAIT, ngồi cash.</li>
+<li>15m/5m: chỉ mở demo khi giá về biên và nến từ chối hoặc đóng xuyên + retest xác nhận.</li>
+<li>Entry tại biên, SL nhỏ ngoài invalidation, TP biên đối diện/mốc kế tiếp; sideway không kỳ vọng TP xa khi chưa phá biên.</li>
+<li>Nhật ký mỗi lệnh: độ dốc, khung, bối cảnh tin/macro, phá thật hay phá giả, có tuân thủ kế hoạch không.</li>
+</ol>
+<p class="warn">Kiến thức học để luyện demo/paper và ra trendline riêng của Iris. Không phải khuyến nghị đầu tư, không hứa lợi nhuận; Long tự quyết mọi lệnh thật.</p>
+</div>
+</section>
+
+<section class="section demoGrid" id="demo">
+<div class="panel"><div class="eyebrow">Paper trading</div><h2 style="font-size:30px;margin:8px 0">Mở lệnh demo</h2>
+<p class="sub">Nhập entry, TP, cắt lỗ. Trang tự tính lãi/lỗ demo và đóng khi giá chạm TP/SL.</p>
+<div class="form">
+<label>Hướng<select id="dmSide"><option value="SHORT">Short / Sell</option><option value="LONG">Long / Buy</option></select></label>
+<label>Lot demo<input id="dmLot" type="number" step="0.01" min="0.01" value="0.01"></label>
+<label>Entry<input id="dmEntry" type="number" step="0.01" placeholder="3650.00"></label>
+<label>Giá hiện tại<input id="dmPx" type="number" step="0.01" placeholder="giá live gold-api"></label>
+<label>TP<input id="dmTp" type="number" step="0.01" value="3450"></label>
+<label>Cắt lỗ SL<input id="dmSl" type="number" step="0.01" value="3658"></label>
+<label class="wide">Lý do trendline<input id="dmWhy" maxlength="180" value="Plan sell cũ đã hủy 24/12 — WAIT retest 3650, không sell đuổi"></label>
+<label class="wide">Tự lấy giá hiển thị<select id="dmAuto"><option value="1">Bật</option><option value="0">Tắt · nhập tay</option></select></label>
+</div>
+<div class="actions"><button id="dmUsePx" class="ghost" type="button">Lấy giá làm entry</button><button id="dmOpen" type="button">Mở lệnh demo</button></div>
+<div class="ruleBox" id="irisRule">
+<b>Luật Iris mở lệnh demo 5m / 15m — cập nhật 13:24 24/12/2026</b>
+<ul>
+<li><b>Plan SELL demo cũ HỦY:</b> giá ICE 3.658,29 đã phá cản 3640–3650 và chạm SL 3658. Không sell đuổi, không còn canh sell tại cản.</li>
+<li><b>WAIT chờ retest 3650:</b> giữ được 3650 thì bias đổi; vỡ lại 3650 + nến 15m từ chối mới xét lại plan mới.</li>
+<li>Trang không tự mở lệnh thật/demo theo plan cũ; panel demo thủ công vẫn giữ để Long/Iris ghi paper khi có plan mới.</li>
+<li>Thủng 3425: hủy view tích lũy, viết lại kịch bản.</li>
+</ul>
+<label style="display:flex;gap:9px;align-items:flex-start;color:#dbe4f0"><input id="ruleConfirm" type="checkbox" style="width:auto;margin-top:3px"> Đã thấy retest 3650 + nến 15m xác nhận (chỉ ghi nhận, chưa tự mở lệnh)</label>
+<p id="ruleStatus" class="ruleNo">WAIT · Plan SELL cũ đã hủy, chờ retest 3650…</p>
+<div class="actions"><button id="ruleOpen" type="button" disabled>Plan SELL cũ đã hủy — không mở lệnh</button></div>
+</div>
+<p class="warn" style="margin-top:14px">Chỉ DEMO/paper để Iris học. Không kết nối sàn, không nạp tiền, không phải khuyến nghị đầu tư.</p>
+</div>
+
+<div class="panel" id="journal"><div class="eyebrow">Nhật ký Iris</div><h2 style="font-size:30px;margin:8px 0">Kết quả demo</h2>
+<div class="stats"><div class="stat"><b id="stOpen">0</b><span>Đang mở</span></div><div class="stat"><b id="stFloat">$0.00</b><span>Lãi/lỗ nổi</span></div><div class="stat"><b id="stWin">0%</b><span>Tỉ lệ thắng</span></div><div class="stat"><b id="stTotal">$0.00</b><span>Tổng đã đóng</span></div></div>
+<div class="scroll"><table><thead><tr><th>Lệnh mở</th><th>Entry</th><th>TP</th><th>SL</th><th>Lãi/lỗ</th><th></th></tr></thead><tbody id="dmOpenBody"></tbody></table></div>
+<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Đã đóng</th><th>Entry</th><th>Đóng</th><th>Kết quả</th><th>Lãi/lỗ</th></tr></thead><tbody id="dmHistBody"></tbody></table></div>
+<div class="actions"><button id="dmCsv" class="ghost" type="button">Xuất CSV</button><button id="dmClear" class="ghost" type="button">Xóa dữ liệu demo</button></div>
+</div>
+</section>
+
+<section class="section teachGrid" id="teachIris">
+<div class="panel">
+<div class="eyebrow">Khung chat dạy Iris</div>
+<h2 style="font-size:30px;margin:8px 0">Nhồi kiến thức cho Iris</h2>
+<p class="sub">Dán view cao thủ, luật trendline, ghi chú entry/TP/SL mỗi ngày. Có thể dán trực tiếp hình chart bằng Ctrl+V / Cmd+V, kéo-thả ảnh, hoặc bấm khung ảnh để chọn file.</p>
+<label>Nội dung kiến thức<textarea id="kbText" placeholder="VD: Giá phá cản 3640–3650, plan sell cũ hủy, WAIT retest 3650, thủng 3425 hủy view..."></textarea></label>
+<div id="kbDrop" tabindex="0" role="button" aria-label="Dán hoặc chọn hình trendline">
+<b>Dán hình trendline tại đây</b><br>Ctrl+V / Cmd+V · kéo-thả ảnh · bấm để chọn ảnh
+<img id="kbPreview" alt="Ảnh trendline sắp nạp cho Iris">
+</div>
+<input id="kbFile" type="file" accept="image/*" hidden>
+<div class="actions">
+<button id="kbSave" type="button">Nạp cho Iris</button>
+<button id="kbRemoveImg" class="ghost" type="button">Bỏ ảnh</button>
+<button id="kbExport" class="ghost" type="button">Xuất kiến thức</button>
+<button id="kbClear" class="ghost" type="button">Xóa toàn bộ</button>
+</div>
+<p class="kbMeta" id="kbStatus">Kiến thức lưu trên trình duyệt này (localStorage), ảnh được nén nhỏ trước khi lưu. Trang tĩnh không tự gửi về Muse: khi muốn Iris học thật, Long gửi lại nội dung/ảnh trong chat Muse hoặc xuất file rồi gửi kèm.</p>
+</div>
+<div class="panel">
+<div class="eyebrow">Bộ nhớ trên trình duyệt</div>
+<h2 style="font-size:30px;margin:8px 0">Kiến thức đã nạp <span class="gold" id="kbCount">0</span></h2>
+<div class="kbList" id="kbList"></div>
+</div>
+</section>
+<footer>IRIS TERMINAL · XAUUSD trendline demo<br>Giá LIVE trên trang: spot gold-api.com, cập nhật mỗi 15 giây. Feed TradingView ICE/MT5 có thể chênh (13:24 24/12/2026 ICE 3.658,29, spot khoảng 3.649,76). Nến là PAXG Binance quy đổi offset về spot gold-api.com, không phải nến MT5. Kiểm tra giá sàn của Long trước mọi quyết định.</footer>
+</div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var open=[],hist=[];
+try{open=JSON.parse(localStorage.getItem("irisXauDemoOpen")||"[]");hist=JSON.parse(localStorage.getItem("irisXauDemoClosed")||"[]")}catch(e){}
+function save(){localStorage.setItem("irisXauDemoOpen",JSON.stringify(open));localStorage.setItem("irisXauDemoClosed",JSON.stringify(hist))}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN}
+function shownPx(){var v=parseFloat(($("px").textContent||"").replace(/[^0-9.\-]/g,""));return isFinite(v)?v:NaN}
+function curPx(){var v=num("dmPx");return isFinite(v)?v:shownPx()}
+function fmt(v){return isFinite(v)?v.toFixed(2):"—"}
+function money(v){return (v>=0?"+":"-")+"$"+Math.abs(v).toFixed(2)}
+function pnl(o,px){return (o.side==="LONG"?px-o.entry:o.entry-px)*o.lot*100}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function closeAt(i,px,why){var o=open.splice(i,1)[0];if(!o)return;o.close=px;o.closedAt=new Date().toISOString();o.pnl=pnl(o,px);o.result=o.pnl>0?"THẮNG":o.pnl<0?"THUA":"HÒA";o.closeWhy=why;hist.unshift(o);save();render()}
+function check(){var px=curPx();if(!isFinite(px))return;for(var i=open.length-1;i>=0;i--){var o=open[i];
+if(o.side==="LONG"&&px>=o.tp)closeAt(i,o.tp,"Chạm TP");else if(o.side==="LONG"&&px<=o.sl)closeAt(i,o.sl,"Chạm SL");
+else if(o.side==="SHORT"&&px<=o.tp)closeAt(i,o.tp,"Chạm TP");else if(o.side==="SHORT"&&px>=o.sl)closeAt(i,o.sl,"Chạm SL")}}
+function render(){var px=curPx();
+$("dmOpenBody").innerHTML=open.map(function(o,i){var p=isFinite(px)?pnl(o,px):NaN;
+return "<tr><td><b>"+o.side+"</b><br><small>"+esc((o.openedAt||"").slice(0,16).replace("T"," "))+"</small></td><td>"+fmt(o.entry)+"</td><td>"+fmt(o.tp)+"</td><td>"+fmt(o.sl)+"</td><td class='"+(p>=0?"green":"red")+"'>"+(isFinite(p)?money(p):"—")+"</td><td><button class='ghost' data-close='"+i+"'>Đóng</button></td></tr>"}).join("")||"<tr><td colspan='6'>Chưa có lệnh đang mở</td></tr>";
+$("dmHistBody").innerHTML=hist.slice(0,30).map(function(o){return "<tr><td><b>"+o.side+" "+esc(o.result)+"</b><br><small>"+esc(o.closeWhy||"")+" · "+esc(o.why||"")+"</small></td><td>"+fmt(o.entry)+"</td><td>"+fmt(o.close)+"</td><td>TP "+fmt(o.tp)+" / SL "+fmt(o.sl)+"</td><td class='"+(o.pnl>=0?"green":"red")+"'>"+money(o.pnl)+"</td></tr>"}).join("")||"<tr><td colspan='5'>Chưa đóng lệnh nào</td></tr>";
+var wins=hist.filter(function(o){return o.pnl>0}).length,total=hist.reduce(function(s,o){return s+o.pnl},0),floating=open.reduce(function(s,o){return s+(isFinite(px)?pnl(o,px):0)},0);
+$("stOpen").textContent=open.length;$("stFloat").textContent=money(floating);$("stWin").textContent=hist.length?Math.round(wins/hist.length*100)+"%":"0%";$("stTotal").textContent=money(total);
+document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){var p=curPx();if(!isFinite(p)){alert("Nhập giá hiện tại trước khi đóng.");return}closeAt(+b.dataset.close,p,"Đóng tay")}});
+draw(px)}
+function draw(px){var c=$("chartCanvas"),x=c.getContext("2d"),W=c.width,H=c.height,min=3380,max=3720;
+function Y(v){return H-38-(v-min)/(max-min)*(H-76)}
+x.clearRect(0,0,W,H);x.font="600 22px system-ui";
+[[3658,"#fb7185","SL CŨ 3658 · ĐÃ CHẠM (ICE)"],[3650,"#38bdf8","RETEST 3650 · GIỮ/VỠ"],[3640,"#fb7185","CẢN CŨ 3640 · ĐÃ PHÁ"],[3450,"#34d399","TP PLAN CŨ 3450"],[3425,"#f5c542","ĐÁY 3425"]].forEach(function(z){
+x.strokeStyle=z[1]+"88";x.setLineDash([8,8]);x.beginPath();x.moveTo(54,Y(z[0]));x.lineTo(W-28,Y(z[0]));x.stroke();x.setLineDash([]);
+x.fillStyle=z[1];x.fillText(z[2],64,Y(z[0])-10)});
+x.fillStyle="#38bdf814";x.fillRect(54,Y(3652),W-82,Y(3648)-Y(3652));
+x.fillStyle="#fb718514";x.fillRect(54,Y(3650),W-82,Y(3640)-Y(3650));
+var _px=isFinite(px)?px:3657;var pts=[[70,3642],[260,3648],[450,3645],[620,3654],[780,3650],[940,Math.max(min+20,Math.min(max-20,_px))]];
+x.strokeStyle="#f5c542";x.lineWidth=5;x.lineJoin="round";x.beginPath();pts.forEach(function(p,i){i?x.lineTo(p[0],Y(p[1])):x.moveTo(p[0],Y(p[1]))});x.stroke();
+var last=pts[pts.length-1];x.fillStyle="#fff";x.beginPath();x.arc(last[0],Y(last[1]),9,0,7);x.fill();x.strokeStyle="#f5c542";x.lineWidth=4;x.stroke();
+x.fillStyle="#93a1b5";x.font="20px system-ui";if(isFinite(px)){x.fillStyle="#f5c542";x.font="bold 22px system-ui";x.fillText("LIVE "+px.toFixed(2),Math.max(64,last[0]-150),Y(last[1])-18)}
+x.fillStyle="#93a1b5";x.font="20px system-ui";x.fillText("Sơ đồ vùng quyết định · điểm cuối = giá live gold-api spot · không phải nến sàn",64,H-14)}
+$("dmUsePx").onclick=function(){var p=shownPx();if(isFinite(p)){$("dmEntry").value=p.toFixed(2);$("dmPx").value=p.toFixed(2);render()}};
+$("dmOpen").onclick=function(){var side=$("dmSide").value,entry=num("dmEntry"),tp=num("dmTp"),sl=num("dmSl"),lot=num("dmLot");
+if(![entry,tp,sl,lot].every(isFinite)||lot<=0){alert("Nhập đủ entry, TP, SL, lot demo.");return}
+if(side==="LONG"&&!(tp>entry&&sl<entry)){alert("Long: TP trên entry, SL dưới entry.");return}
+if(side==="SHORT"&&!(tp<entry&&sl>entry)){alert("Short: TP dưới entry, SL trên entry.");return}
+open.unshift({side:side,entry:entry,tp:tp,sl:sl,lot:lot,why:$("dmWhy").value.trim(),openedAt:new Date().toISOString()});save();render()};
+$("dmPx").oninput=function(){check();render()};
+$("dmCsv").onclick=function(){var rows=[["openedAt","closedAt","side","entry","tp","sl","close","lot","pnl_demo_usd","result","closeWhy","why"]];
+hist.forEach(function(o){rows.push([o.openedAt,o.closedAt,o.side,o.entry,o.tp,o.sl,o.close,o.lot,o.pnl.toFixed(2),o.result,o.closeWhy,o.why])});
+var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="iris-xauusd-demo-journal.csv";a.click()};
+$("dmClear").onclick=function(){if(confirm("Xóa toàn bộ lệnh demo trên trình duyệt này?")){open=[];hist=[];save();render()}};
+var lastLivePx=NaN,lastLiveAt=null;
+function setPrice(v,src){if(!isFinite(v)||v<1000||v>10000)return;
+lastLivePx=v;lastLiveAt=new Date();
+$("px").textContent=v.toFixed(2);
+$("pxMeta").textContent="LIVE spot "+src+" · cập nhật "+lastLiveAt.toLocaleTimeString("vi-VN",{hour12:false})+" (giờ máy) · mỗi 15 giây · feed TradingView ICE/MT5 có thể chênh khoảng 8,5 (ICE 3.658,29 lúc 13:24 24/12/2026), không trộn hai nguồn · kiểm tra MT5 trước khi quyết định";
+window.__irisLive={price:v,at:lastLiveAt.toISOString(),source:src};
+try{window.dispatchEvent(new CustomEvent("iris-live-price",{detail:window.__irisLive}))}catch(e){}
+var pill=$("statePill");pill.className="pill";
+if(v>=3650){pill.textContent="WAIT · TRÊN CẢN 3650 · PLAN SELL CŨ HỦY";pill.classList.add("red")}
+else if(v>=3640){pill.textContent="WAIT · SÁT CẢN CŨ · SELL CŨ HỦY, CHỜ RETEST 3650";pill.classList.add("red")}
+else if(v<3425){pill.textContent="THỦNG ĐÁY · HỦY VIEW";pill.classList.add("red")}
+else pill.textContent="WAIT · CHỜ RETEST 3650 · KHÔNG SELL ĐUỔI";
+if($("dmAuto").value==="1")$("dmPx").value=v.toFixed(2);check();render()}
+function fetchPrice(){fetch("https://api.gold-api.com/price/XAU",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+.then(function(d){setPrice(parseFloat(d.price),"gold-api.com")})
+.catch(function(){var now=new Date().toLocaleTimeString("vi-VN",{hour12:false});
+$("pxMeta").textContent=isFinite(lastLivePx)?("Mất kết nối gold-api.com lúc "+now+" · đang giữ giá live cuối "+lastLivePx.toFixed(2)+" lúc "+lastLiveAt.toLocaleTimeString("vi-VN",{hour12:false})+" · thử lại sau 15 giây"):"Chưa lấy được giá live gold-api.com · thử lại sau 15 giây · không dùng giá snapshot thay giá live";render()})}
+function ruleCheck(){
+ var px=curPx(),st=$("ruleStatus"),btn=$("ruleOpen");if(!st||!btn)return;
+ btn.disabled=true;st.className="ruleNo";
+ var pxTxt=isFinite(px)?(" Giá live spot hiện "+fmt(px)+" (gold-api.com)."):"";
+ st.textContent="WAIT · Plan SELL demo cũ HỦY: ICE 3.658,29 lúc 13:24 24/12/2026 đã phá cản 3640–3650, chạm SL 3658. Không sell đuổi."+pxTxt+" Chờ retest 3650: giữ được thì bias đổi, vỡ lại + nến 15m từ chối mới xét lại plan mới. Trang không tự mở lệnh theo plan cũ."}
+$("ruleConfirm").onchange=ruleCheck;
+$("ruleOpen").onclick=function(){ruleCheck()};
+var _render=render;render=function(){_render();ruleCheck()};
+fetchPrice();setInterval(fetchPrice,15000);setInterval(function(){if($("dmAuto").value==="1"){var p=shownPx();if(isFinite(p))$("dmPx").value=p.toFixed(2)}check();render()},2000);
+render();
+})();
+</script>
+<script>
+(function(){
+var panel=document.getElementById("liveChart"),pin=document.getElementById("pinBtn");
+var sentinel=document.createElement("div");sentinel.style.height="1px";
+panel.parentNode.insertBefore(sentinel,panel);
+if("IntersectionObserver" in window){new IntersectionObserver(function(es){panel.classList.toggle("stuck",!es[0].isIntersecting)},{rootMargin:"-8px 0px 0px 0px"}).observe(sentinel)}
+pin.onclick=function(){var unpinned=panel.classList.toggle("unpinned");pin.classList.toggle("active",!unpinned);pin.setAttribute("aria-pressed",String(!unpinned));pin.textContent=unpinned?"📌 Ghim chart khi cuộn":"📌 Chart đang ghim";if(unpinned)panel.classList.remove("stuck")};
+})();
+</script>
+
+<script>
+(function(){
+var K="irisXauKnowledgeV1",items=[],pendingImg="";
+var $=function(id){return document.getElementById(id)};
+try{items=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){items=[]}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function status(msg){$("kbStatus").textContent=msg}
+function persist(){
+  try{localStorage.setItem(K,JSON.stringify(items));return true}
+  catch(e){status("Bộ nhớ trình duyệt đã đầy, chưa lưu được. Hãy xóa bớt kiến thức/ảnh cũ rồi thử lại.");return false}
+}
+function render(){
+  $("kbCount").textContent=items.length;
+  $("kbList").innerHTML=items.length?items.map(function(it,i){
+    return '<article class="kbItem"><time>'+esc(new Date(it.at).toLocaleString("vi-VN"))+'</time>'+
+      (it.text?'<p>'+esc(it.text)+'</p>':'')+
+      (it.img?'<img src="'+it.img+'" alt="Hình trendline cao thủ đã nạp">':'')+
+      '<div class="actions"><button class="ghost" type="button" data-kb-del="'+i+'">Xóa mục này</button></div></article>';
+  }).join(""):'<div class="kbEmpty">Chưa có kiến thức nào. Dán view cao thủ hoặc hình trendline ở khung bên trái rồi bấm “Nạp cho Iris”.</div>';
+  document.querySelectorAll("[data-kb-del]").forEach(function(b){
+    b.onclick=function(){items.splice(+b.dataset.kbDel,1);if(persist())render()};
+  });
+}
+function setPending(dataUrl){
+  pendingImg=dataUrl||"";
+  var img=$("kbPreview");
+  if(pendingImg){img.src=pendingImg;img.style.display="block";status("Đã nhận ảnh và nén nhỏ. Bấm “Nạp cho Iris” để lưu cùng ghi chú.")}
+  else{img.removeAttribute("src");img.style.display="none"}
+}
+function handleFile(file){
+  if(!file||!/^image\//.test(file.type)){status("File vừa dán không phải hình ảnh.");return}
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    var max=1000,scale=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.width*scale));
+    c.height=Math.max(1,Math.round(img.height*scale));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    setPending(c.toDataURL("image/jpeg",0.72));
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);status("Không đọc được ảnh này, thử ảnh PNG/JPG khác.")};
+  img.src=url;
+}
+$("kbDrop").onclick=function(){$("kbFile").click()};
+$("kbFile").onchange=function(){handleFile(this.files&&this.files[0]);this.value=""};
+["dragenter","dragover"].forEach(function(ev){$("kbDrop").addEventListener(ev,function(e){e.preventDefault();this.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){$("kbDrop").addEventListener(ev,function(e){e.preventDefault();this.classList.remove("drag")})});
+$("kbDrop").addEventListener("drop",function(e){handleFile(e.dataTransfer.files&&e.dataTransfer.files[0])});
+document.addEventListener("paste",function(e){
+  var ae=document.activeElement;
+  if(!ae||(ae.id!=="kbText"&&ae.id!=="kbDrop"))return;
+  var files=(e.clipboardData&&e.clipboardData.files)||[];
+  for(var i=0;i<files.length;i++){if(/^image\//.test(files[i].type)){e.preventDefault();handleFile(files[i]);break}}
+});
+$("kbRemoveImg").onclick=function(){setPending("")};
+$("kbSave").onclick=function(){
+  var text=$("kbText").value.trim();
+  if(!text&&!pendingImg){status("Nhập nội dung hoặc dán hình trước khi nạp.");return}
+  items.unshift({at:new Date().toISOString(),text:text,img:pendingImg});
+  if(!persist()){items.shift();return}
+  $("kbText").value="";setPending("");render();
+  status("Đã nạp kiến thức cho Iris trên trình duyệt này. Gửi lại trong chat Muse khi muốn Iris học và cập nhật luật demo.");
+};
+$("kbClear").onclick=function(){
+  if(!items.length)return;
+  if(confirm("Xóa toàn bộ kiến thức đã nạp trên trình duyệt này?")){items=[];if(persist())render()}
+};
+$("kbExport").onclick=function(){
+  var lines=["KIẾN THỨC DẠY IRIS — XAUUSD TRENDLINE","Xuất lúc: "+new Date().toLocaleString("vi-VN"),""];
+  items.slice().reverse().forEach(function(it,i){
+    lines.push("## "+(i+1)+". "+new Date(it.at).toLocaleString("vi-VN"));
+    if(it.text)lines.push(it.text);
+    if(it.img)lines.push("[Có hình trendline đính kèm trong trang — gửi kèm ảnh gốc trong chat Muse để Iris xem rõ]");
+    lines.push("");
+  });
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));
+  a.download="iris-xauusd-knowledge.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+};
+render();
+})();
+</script>
+
+
+<script>
+(function(){
+var DATA={"5":[[1797959700,3596,3596,3592,3594],[1797960000,3593,3594,3592,3593],[1797960300,3593,3593,3588,3589],[1797960600,3589,3592,3589,3590],[1797960900,3590,3591,3588,3590],[1797961200,3590,3593,3589,3593],[1797961500,3593,3593,3590,3590],[1797961800,3590,3592,3590,3591],[1797962100,3591,3591,3590,3590],[1797962400,3590,3592,3589,3591],[1797962700,3591,3591,3589,3589],[1797963000,3589,3592,3589,3592],[1797963300,3591,3592,3590,3592],[1797963600,3592,3593,3591,3592],[1797963900,3593,3594,3591,3593],[1797964200,3593,3594,3591,3592],[1797964500,3592,3594,3592,3593],[1797964800,3594,3595,3593,3595],[1797965100,3596,3596,3593,3595],[1797965400,3594,3595,3591,3592],[1797965700,3591,3594,3591,3593],[1797966000,3594,3594,3592,3594],[1797966300,3594,3598,3594,3597],[1797966600,3597,3598,3596,3596],[1797966900,3596,3596,3594,3595],[1797967200,3594,3598,3594,3597],[1797967500,3597,3598,3596,3596],[1797967800,3596,3597,3595,3596],[1797968100,3596,3600,3596,3599],[1797968400,3599,3601,3598,3600],[1797968700,3599,3600,3598,3598],[1797969000,3598,3599,3597,3598],[1797969300,3598,3599,3597,3597],[1797969600,3597,3598,3595,3596],[1797969900,3596,3596,3593,3593],[1797970200,3593,3596,3593,3594],[1797970500,3594,3595,3591,3593],[1797970800,3593,3593,3592,3592],[1797971100,3592,3596,3592,3595],[1797971400,3595,3598,3594,3598],[1797971700,3598,3599,3597,3599],[1797972000,3599,3600,3598,3600],[1797972300,3600,3600,3598,3599],[1797972600,3599,3602,3599,3601],[1797972900,3602,3603,3600,3603],[1797973200,3603,3603,3600,3601],[1797973500,3601,3602,3600,3601],[1797973800,3601,3602,3601,3602],[1797974100,3602,3603,3601,3602],[1797974400,3602,3602,3601,3602],[1797974700,3601,3602,3601,3602],[1797975000,3602,3602,3599,3599],[1797975300,3599,3600,3599,3599],[1797975600,3600,3600,3599,3600],[1797975900,3600,3601,3600,3600],[1797976200,3600,3602,3600,3602],[1797976500,3601,3602,3601,3602],[1797980400,3604,3607,3602,3604],[1797980700,3604,3606,3602,3605],[1797981000,3605,3609,3605,3608],[1797981300,3608,3608,3605,3605],[1797981600,3605,3607,3605,3606],[1797981900,3606,3608,3606,3607],[1797982200,3607,3607,3605,3605],[1797982500,3605,3606,3604,3606],[1797982800,3606,3606,3604,3604],[1797983100,3603,3604,3602,3603],[1797983400,3603,3606,3603,3606],[1797983700,3606,3608,3606,3606],[1797984000,3606,3607,3604,3606],[1797984300,3605,3606,3603,3605],[1797984600,3605,3606,3604,3605],[1797984900,3605,3606,3602,3602],[1797985200,3602,3602,3600,3601],[1797985500,3601,3605,3601,3603],[1797985800,3603,3606,3603,3604],[1797986100,3604,3604,3603,3603],[1797986400,3602,3604,3602,3603],[1797986700,3603,3606,3602,3606],[1797987000,3605,3608,3605,3606],[1797987300,3607,3607,3605,3605],[1797987600,3606,3610,3602,3604],[1797987900,3604,3606,3602,3604],[1797988200,3604,3604,3597,3599],[1797988500,3599,3603,3596,3603],[1797988800,3603,3603,3599,3600],[1797989100,3600,3602,3600,3600],[1797989400,3601,3601,3598,3598],[1797989700,3599,3599,3594,3595],[1797990000,3595,3597,3594,3596],[1797990300,3596,3600,3596,3599],[1797990600,3599,3604,3599,3601],[1797990900,3601,3602,3599,3599],[1797991200,3599,3602,3598,3599],[1797991500,3599,3607,3599,3606],[1797991800,3607,3609,3605,3609],[1797992100,3609,3612,3608,3608],[1797992400,3608,3609,3606,3606],[1797992700,3606,3608,3606,3607],[1797993000,3608,3612,3607,3611],[1797993300,3612,3613,3610,3612],[1797993600,3611,3612,3608,3608],[1797993900,3608,3612,3607,3610],[1797994200,3609,3609,3605,3607],[1797994500,3606,3608,3606,3607],[1797994800,3607,3607,3603,3604],[1797995100,3604,3606,3604,3606],[1797995400,3606,3606,3603,3603],[1797995700,3604,3606,3604,3604],[1797996000,3604,3605,3603,3604],[1797996300,3603,3604,3601,3601],[1797996600,3601,3601,3597,3599],[1797996900,3598,3602,3598,3602],[1797997200,3602,3602,3599,3599],[1797997500,3598,3600,3596,3600],[1797997800,3600,3600,3598,3598],[1797998100,3597,3598,3594,3595],[1797998400,3595,3596,3594,3596],[1797998700,3596,3597,3595,3595],[1797999000,3596,3596,3594,3594],[1797999300,3594,3594,3592,3593],[1797999600,3592,3593,3590,3591],[1797999900,3591,3592,3590,3590],[1798000200,3590,3591,3590,3591],[1798000500,3590,3591,3587,3588],[1798000800,3588,3589,3586,3587],[1798001100,3587,3589,3586,3586],[1798001400,3586,3587,3584,3584],[1798001700,3584,3586,3583,3584],[1798002000,3583,3586,3583,3583],[1798002300,3584,3587,3583,3587],[1798002600,3586,3589,3586,3589],[1798002900,3589,3590,3588,3589],[1798003200,3588,3589,3586,3586],[1798003500,3586,3586,3584,3586],[1798003800,3584,3594,3584,3593],[1798004100,3593,3594,3592,3592],[1798004400,3593,3595,3590,3591],[1798004700,3590,3593,3589,3593],[1798005000,3592,3598,3591,3597],[1798005300,3597,3600,3596,3596],[1798005600,3596,3597,3592,3593],[1798005900,3593,3593,3590,3593],[1798006200,3592,3594,3591,3594],[1798006500,3594,3595,3593,3594],[1798006800,3594,3594,3591,3591],[1798007100,3591,3592,3590,3591],[1798007400,3591,3592,3588,3592],[1798007700,3592,3594,3591,3594],[1798008000,3594,3595,3593,3594],[1798008300,3594,3594,3592,3593],[1798008600,3594,3597,3594,3594],[1798008900,3595,3595,3593,3595],[1798009200,3594,3599,3593,3595],[1798009500,3595,3597,3594,3594],[1798009800,3594,3594,3593,3594],[1798010100,3594,3599,3593,3597],[1798010400,3597,3603,3597,3603],[1798010700,3603,3603,3600,3601],[1798011000,3602,3604,3601,3602],[1798011300,3602,3605,3600,3604],[1798011600,3604,3608,3604,3608],[1798011900,3608,3609,3606,3607],[1798012200,3607,3611,3607,3610],[1798012500,3610,3612,3608,3610],[1798012800,3611,3611,3605,3607],[1798013100,3608,3608,3604,3605],[1798013400,3606,3609,3605,3608],[1798013700,3607,3610,3607,3608],[1798014000,3608,3608,3604,3604],[1798014300,3604,3606,3604,3606],[1798014600,3606,3607,3604,3605],[1798014900,3606,3606,3603,3604],[1798015200,3604,3607,3603,3607],[1798015500,3608,3609,3606,3608],[1798015800,3608,3610,3606,3608],[1798016100,3608,3612,3608,3609],[1798016400,3609,3615,3609,3609],[1798016700,3610,3610,3607,3609],[1798017000,3609,3611,3608,3610],[1798017300,3610,3610,3604,3605],[1798017600,3605,3606,3604,3604],[1798017900,3604,3605,3603,3605],[1798018200,3605,3608,3603,3607],[1798018500,3607,3608,3607,3608],[1798018800,3608,3608,3606,3607],[1798019100,3607,3607,3604,3605],[1798019400,3605,3606,3604,3605],[1798019700,3605,3606,3603,3603],[1798020000,3604,3606,3604,3605],[1798020300,3605,3606,3604,3606],[1798020600,3606,3610,3606,3608],[1798020900,3608,3609,3607,3608],[1798021200,3608,3608,3606,3606],[1798021500,3606,3607,3603,3604],[1798021800,3604,3607,3603,3606],[1798022100,3607,3608,3606,3608],[1798022400,3608,3610,3608,3608],[1798022700,3608,3609,3606,3607],[1798023000,3607,3607,3606,3607],[1798023300,3606,3609,3606,3608],[1798023600,3608,3609,3607,3608],[1798023900,3608,3610,3607,3608],[1798024200,3608,3611,3608,3609],[1798024500,3609,3610,3608,3610],[1798024800,3609,3610,3609,3609],[1798025100,3609,3610,3605,3606],[1798025400,3606,3608,3605,3606],[1798025700,3606,3608,3605,3605],[1798026000,3604,3605,3603,3603],[1798026300,3603,3604,3603,3603],[1798026600,3603,3604,3602,3603],[1798026900,3603,3604,3603,3604],[1798027200,3604,3605,3602,3604],[1798027500,3604,3606,3603,3604],[1798027800,3604,3606,3603,3603],[1798028100,3603,3604,3602,3603],[1798028400,3603,3604,3602,3603],[1798028700,3604,3604,3599,3600],[1798029000,3600,3600,3594,3597],[1798029300,3597,3599,3595,3599],[1798029600,3598,3601,3598,3601],[1798029900,3601,3603,3600,3602],[1798030200,3602,3603,3598,3598],[1798030500,3599,3601,3598,3600],[1798030800,3600,3604,3599,3602],[1798031100,3602,3604,3601,3602],[1798031400,3601,3601,3597,3598],[1798031700,3598,3600,3598,3598],[1798032000,3599,3602,3597,3600],[1798032300,3600,3604,3600,3604],[1798032600,3603,3608,3596,3597],[1798032900,3598,3599,3592,3594],[1798033200,3594,3594,3587,3588],[1798033500,3588,3588,3580,3586],[1798033800,3586,3586,3583,3583],[1798034100,3583,3584,3576,3578],[1798034400,3578,3580,3574,3580],[1798034700,3580,3584,3580,3583],[1798034809,3583,3583,3583,3583]],"15":[[1797813000,3689,3692,3686,3688],[1797813900,3689,3690,3684,3689],[1797814800,3689,3694,3676,3676],[1797815700,3676,3678,3672,3675],[1797816600,3674,3682,3673,3674],[1797817500,3674,3679,3673,3674],[1797818400,3674,3676,3664,3667],[1797819300,3667,3668,3658,3659],[1797820200,3658,3660,3650,3651],[1797821100,3651,3655,3649,3654],[1797822000,3655,3656,3650,3651],[1797822900,3651,3653,3648,3652],[1797823800,3653,3657,3650,3655],[1797824700,3656,3662,3655,3661],[1797825600,3661,3664,3656,3658],[1797826500,3658,3661,3656,3660],[1797827400,3660,3670,3660,3670],[1797828300,3670,3674,3668,3671],[1797829200,3671,3673,3666,3667],[1797830100,3667,3668,3663,3664],[1797831000,3664,3666,3657,3660],[1797831900,3661,3664,3659,3662],[1797832800,3663,3663,3657,3663],[1797833700,3663,3664,3659,3662],[1797834600,3662,3662,3658,3659],[1797835500,3659,3660,3655,3657],[1797836400,3656,3660,3652,3652],[1797837300,3652,3656,3650,3655],[1797838200,3656,3658,3654,3656],[1797839100,3656,3658,3653,3654],[1797840000,3655,3655,3648,3651],[1797840900,3652,3652,3644,3648],[1797841800,3648,3648,3644,3645],[1797842700,3646,3650,3645,3649],[1797843600,3649,3652,3648,3649],[1797844500,3649,3650,3646,3648],[1797845400,3648,3653,3647,3652],[1797846300,3652,3655,3650,3653],[1797847200,3652,3653,3647,3648],[1797848100,3647,3651,3647,3650],[1797849000,3649,3651,3646,3648],[1797849900,3648,3649,3645,3647],[1797850800,3648,3652,3646,3650],[1797851700,3649,3650,3648,3648],[1797852600,3649,3652,3645,3645],[1797853500,3645,3647,3644,3646],[1797854400,3647,3647,3642,3646],[1797855300,3645,3647,3641,3642],[1797856200,3642,3643,3638,3639],[1797857100,3639,3641,3637,3641],[1797858000,3641,3652,3640,3649],[1797858900,3649,3650,3643,3644],[1797859800,3644,3645,3637,3638],[1797860700,3637,3638,3627,3631],[1797861600,3631,3634,3625,3627],[1797862500,3626,3630,3623,3629],[1797863400,3628,3636,3615,3631],[1797864300,3631,3639,3628,3628],[1797865200,3628,3628,3619,3624],[1797866100,3624,3627,3620,3620],[1797867000,3621,3628,3620,3628],[1797867900,3628,3635,3626,3633],[1797868800,3633,3636,3630,3634],[1797869700,3634,3634,3629,3632],[1797870600,3632,3632,3629,3630],[1797871500,3630,3632,3629,3631],[1797872400,3631,3631,3624,3625],[1797873300,3625,3627,3623,3623],[1797874200,3623,3628,3623,3627],[1797875100,3627,3628,3624,3625],[1797876000,3625,3625,3618,3618],[1797876900,3618,3623,3617,3622],[1797877800,3622,3629,3622,3628],[1797878700,3628,3629,3621,3622],[1797879600,3622,3625,3620,3624],[1797880500,3624,3624,3619,3619],[1797881400,3619,3624,3618,3620],[1797882300,3620,3623,3620,3621],[1797883200,3621,3621,3615,3617],[1797884100,3617,3619,3615,3618],[1797885000,3618,3622,3617,3620],[1797885900,3620,3622,3618,3621],[1797886800,3620,3623,3620,3622],[1797887700,3623,3624,3620,3621],[1797888600,3620,3622,3618,3620],[1797889500,3620,3622,3619,3621],[1797894000,3622,3627,3622,3626],[1797894900,3626,3632,3626,3630],[1797895800,3630,3630,3624,3624],[1797896700,3624,3631,3624,3628],[1797897600,3627,3631,3624,3627],[1797898500,3626,3629,3625,3626],[1797899400,3626,3626,3618,3620],[1797900300,3620,3621,3614,3618],[1797901200,3618,3618,3606,3609],[1797902100,3609,3614,3608,3611],[1797903000,3611,3624,3608,3618],[1797903900,3619,3622,3614,3616],[1797904800,3616,3620,3614,3616],[1797905700,3616,3621,3616,3620],[1797906600,3620,3622,3614,3616],[1797907500,3616,3620,3612,3613],[1797908400,3613,3621,3611,3620],[1797909300,3620,3630,3620,3625],[1797910200,3626,3628,3616,3617],[1797911100,3617,3618,3613,3615],[1797912000,3615,3615,3603,3606],[1797912900,3606,3607,3601,3602],[1797913800,3602,3604,3596,3602],[1797914700,3602,3605,3598,3599],[1797915600,3599,3606,3597,3605],[1797916500,3606,3610,3605,3606],[1797917400,3606,3610,3600,3606],[1797918300,3605,3610,3604,3610],[1797919200,3610,3614,3606,3607],[1797920100,3606,3608,3601,3603],[1797921000,3602,3605,3598,3600],[1797921900,3599,3599,3594,3595],[1797922800,3596,3602,3591,3602],[1797923700,3602,3605,3599,3600],[1797924600,3600,3605,3595,3596],[1797925500,3595,3600,3595,3598],[1797926400,3598,3599,3592,3596],[1797927300,3596,3603,3595,3599],[1797928200,3600,3600,3596,3597],[1797929100,3598,3604,3595,3603],[1797930000,3603,3607,3596,3598],[1797930900,3598,3600,3591,3594],[1797931800,3594,3596,3589,3594],[1797932700,3594,3595,3589,3590],[1797933600,3589,3592,3587,3588],[1797934500,3588,3589,3584,3588],[1797935400,3588,3594,3587,3593],[1797936300,3593,3593,3589,3591],[1797937200,3591,3593,3590,3592],[1797938100,3593,3597,3592,3592],[1797939000,3592,3593,3587,3588],[1797939900,3588,3593,3587,3592],[1797940800,3592,3596,3590,3592],[1797941700,3592,3594,3590,3590],[1797942600,3590,3590,3581,3586],[1797943500,3586,3586,3573,3574],[1797944400,3574,3580,3570,3577],[1797945300,3577,3589,3575,3584],[1797946200,3584,3586,3577,3583],[1797947100,3583,3589,3580,3587],[1797948000,3588,3596,3586,3594],[1797948900,3594,3601,3592,3598],[1797949800,3597,3608,3593,3608],[1797950700,3608,3624,3606,3610],[1797951600,3610,3617,3606,3608],[1797952500,3609,3617,3608,3615],[1797953400,3615,3619,3607,3609],[1797954300,3610,3612,3603,3606],[1797955200,3606,3608,3602,3604],[1797956100,3603,3605,3595,3596],[1797957000,3596,3601,3596,3598],[1797957900,3598,3601,3596,3599],[1797958800,3598,3600,3595,3596],[1797959700,3596,3596,3588,3589],[1797960600,3589,3593,3588,3593],[1797961500,3593,3593,3590,3590],[1797962400,3590,3592,3589,3592],[1797963300,3591,3594,3590,3593],[1797964200,3593,3595,3591,3595],[1797965100,3596,3596,3591,3593],[1797966000,3594,3598,3592,3596],[1797966900,3596,3598,3594,3596],[1797967800,3596,3601,3595,3600],[1797968700,3599,3600,3597,3597],[1797969600,3597,3598,3593,3594],[1797970500,3594,3596,3591,3595],[1797971400,3595,3600,3594,3600],[1797972300,3600,3603,3598,3603],[1797973200,3603,3603,3600,3602],[1797974100,3602,3603,3601,3602],[1797975000,3602,3602,3599,3600],[1797975900,3600,3602,3600,3602],[1797980400,3604,3609,3602,3608],[1797981300,3608,3608,3605,3607],[1797982200,3607,3607,3604,3604],[1797983100,3603,3608,3602,3606],[1797984000,3606,3607,3603,3605],[1797984900,3605,3606,3600,3603],[1797985800,3603,3606,3602,3603],[1797986700,3603,3608,3602,3605],[1797987600,3606,3610,3597,3599],[1797988500,3599,3603,3596,3600],[1797989400,3601,3601,3594,3596],[1797990300,3596,3604,3596,3599],[1797991200,3599,3609,3598,3609],[1797992100,3609,3612,3606,3607],[1797993000,3608,3613,3607,3608],[1797993900,3608,3612,3605,3607],[1797994800,3607,3607,3603,3603],[1797995700,3604,3606,3601,3601],[1797996600,3601,3602,3597,3599],[1797997500,3598,3600,3594,3595],[1797998400,3595,3597,3594,3594],[1797999300,3594,3594,3590,3590],[1798000200,3590,3591,3586,3587],[1798001100,3587,3589,3583,3584],[1798002000,3583,3589,3583,3589],[1798002900,3589,3590,3584,3586],[1798003800,3584,3595,3584,3591],[1798004700,3590,3600,3589,3596],[1798005600,3596,3597,3590,3594],[1798006500,3594,3595,3590,3591],[1798007400,3591,3595,3588,3594],[1798008300,3594,3597,3592,3595],[1798009200,3594,3599,3593,3594],[1798010100,3594,3603,3593,3601],[1798011000,3602,3608,3600,3608],[1798011900,3608,3612,3606,3610],[1798012800,3611,3611,3604,3608],[1798013700,3607,3610,3604,3606],[1798014600,3606,3607,3603,3607],[1798015500,3608,3612,3606,3609],[1798016400,3609,3615,3607,3610],[1798017300,3610,3610,3603,3605],[1798018200,3605,3608,3603,3607],[1798019100,3607,3607,3603,3603],[1798020000,3604,3610,3604,3608],[1798020900,3608,3609,3603,3604],[1798021800,3604,3610,3603,3608],[1798022700,3608,3609,3606,3608],[1798023600,3608,3611,3607,3609],[1798024500,3609,3610,3605,3606],[1798025400,3606,3608,3603,3603],[1798026300,3603,3604,3602,3604],[1798027200,3604,3606,3602,3603],[1798028100,3603,3604,3599,3600],[1798029000,3600,3601,3594,3601],[1798029900,3601,3603,3598,3600],[1798030800,3600,3604,3597,3598],[1798031700,3598,3604,3597,3604],[1798032600,3603,3608,3587,3588],[1798033500,3588,3588,3576,3578],[1798034400,3578,3584,3574,3583],[1798034817,3583,3583,3583,3583]],"60":[[1796796000,3766,3770,3761,3763],[1796799600,3763,3784,3759,3780],[1796803200,3778,3787,3767,3786],[1796806800,3786,3794,3785,3793],[1796810400,3793,3799,3784,3792],[1796814000,3791,3793,3784,3788],[1796817600,3788,3790,3779,3787],[1796821200,3787,3794,3780,3790],[1796824800,3790,3807,3788,3804],[1796828400,3804,3828,3794,3809],[1796832000,3809,3811,3791,3797],[1796835600,3798,3801,3791,3792],[1796839200,3791,3798,3784,3797],[1796842800,3795,3808,3726,3801],[1796846400,3802,3865,3752,3863],[1796850000,3863,3867,3827,3845],[1796857200,3848,3853,3826,3833],[1796860800,3834,3841,3822,3826],[1796864400,3826,3827,3763,3770],[1796868000,3771,3798,3766,3790],[1796871600,3791,3799,3785,3787],[1796875200,3786,3811,3783,3805],[1796878800,3804,3812,3787,3790],[1796882400,3790,3795,3779,3793],[1796886000,3793,3795,3774,3774],[1796889600,3774,3785,3764,3779],[1796893200,3779,3780,3767,3769],[1796896800,3769,3790,3768,3787],[1796900400,3787,3799,3783,3790],[1796904000,3790,3800,3782,3786],[1796907600,3785,3844,3776,3792],[1796911200,3792,3804,3769,3775],[1796914800,3775,3775,3736,3744],[1796918400,3744,3765,3734,3744],[1796922000,3744,3747,3723,3731],[1796925600,3731,3737,3722,3722],[1796929200,3722,3723,3702,3707],[1796932800,3707,3712,3698,3701],[1796936400,3701,3705,3689,3691],[1796943600,3691,3699,3671,3673],[1796947200,3674,3691,3662,3682],[1796950800,3683,3687,3663,3672],[1796954400,3670,3675,3651,3654],[1796958000,3653,3666,3649,3653],[1796961600,3653,3661,3648,3658],[1796965200,3658,3664,3653,3660],[1796968800,3660,3677,3654,3671],[1796972400,3671,3710,3669,3707],[1796976000,3707,3726,3706,3720],[1796979600,3720,3741,3720,3738],[1796983200,3738,3742,3727,3738],[1796986800,3737,3749,3736,3746],[1796990400,3746,3746,3723,3724],[1796994000,3724,3742,3715,3728],[1796997600,3729,3741,3697,3697],[1797001200,3697,3716,3690,3702],[1797004800,3702,3730,3700,3729],[1797008400,3729,3731,3718,3728],[1797012000,3728,3735,3728,3735],[1797015600,3735,3736,3724,3730],[1797019200,3729,3734,3726,3729],[1797022800,3729,3741,3728,3730],[1797202800,3738,3750,3736,3746],[1797206400,3746,3756,3741,3742],[1797210000,3741,3754,3718,3720],[1797213600,3720,3730,3712,3722],[1797217200,3722,3723,3709,3711],[1797220800,3711,3714,3707,3708],[1797224400,3708,3722,3707,3715],[1797228000,3715,3721,3711,3717],[1797231600,3717,3724,3708,3708],[1797235200,3708,3712,3695,3701],[1797238800,3700,3704,3696,3697],[1797242400,3697,3702,3682,3688],[1797246000,3688,3700,3686,3698],[1797249600,3698,3726,3694,3718],[1797253200,3718,3721,3701,3716],[1797256800,3716,3717,3690,3691],[1797260400,3691,3694,3672,3678],[1797264000,3678,3686,3668,3670],[1797267600,3670,3675,3662,3671],[1797271200,3671,3680,3668,3675],[1797274800,3676,3677,3668,3671],[1797278400,3671,3676,3668,3669],[1797282000,3669,3675,3665,3672],[1797289200,3672,3674,3659,3671],[1797292800,3671,3692,3663,3685],[1797296400,3685,3688,3675,3677],[1797300000,3678,3703,3677,3694],[1797303600,3695,3708,3690,3702],[1797307200,3701,3711,3700,3711],[1797310800,3710,3716,3701,3704],[1797314400,3704,3707,3698,3704],[1797318000,3703,3719,3703,3715],[1797321600,3715,3719,3707,3707],[1797325200,3707,3714,3704,3712],[1797328800,3712,3716,3707,3708],[1797332400,3708,3713,3700,3705],[1797336000,3705,3718,3704,3713],[1797339600,3714,3720,3681,3682],[1797343200,3682,3712,3679,3702],[1797346800,3702,3712,3691,3706],[1797350400,3706,3712,3699,3708],[1797354000,3708,3727,3707,3727],[1797357600,3727,3734,3722,3725],[1797361200,3725,3726,3718,3722],[1797364800,3722,3730,3710,3710],[1797368400,3711,3718,3710,3711],[1797375600,3711,3713,3701,3702],[1797379200,3702,3711,3693,3708],[1797382800,3708,3712,3684,3694],[1797386400,3694,3695,3676,3695],[1797390000,3694,3701,3686,3697],[1797393600,3696,3700,3690,3695],[1797397200,3695,3700,3688,3691],[1797400800,3690,3692,3682,3688],[1797404400,3688,3693,3681,3682],[1797408000,3682,3683,3669,3672],[1797411600,3671,3673,3654,3669],[1797415200,3669,3675,3655,3656],[1797418800,3656,3671,3653,3662],[1797422400,3662,3668,3659,3665],[1797426000,3665,3665,3631,3647],[1797429600,3647,3656,3640,3652],[1797433200,3651,3653,3622,3624],[1797436800,3624,3635,3619,3630],[1797440400,3630,3636,3626,3628],[1797444000,3628,3646,3620,3640],[1797447600,3640,3652,3638,3652],[1797451200,3652,3665,3648,3664],[1797454800,3664,3666,3658,3662],[1797462000,3662,3682,3661,3665],[1797465600,3665,3672,3660,3661],[1797469200,3662,3678,3657,3677],[1797472800,3677,3690,3675,3680],[1797476400,3680,3688,3678,3684],[1797480000,3685,3690,3681,3681],[1797483600,3682,3688,3680,3682],[1797487200,3682,3691,3682,3684],[1797490800,3684,3692,3684,3686],[1797494400,3685,3688,3675,3684],[1797498000,3684,3691,3679,3683],[1797501600,3684,3692,3680,3683],[1797505200,3683,3688,3677,3683],[1797508800,3684,3697,3680,3694],[1797512400,3694,3704,3677,3681],[1797516000,3681,3681,3666,3673],[1797519600,3673,3683,3666,3676],[1797523200,3677,3686,3674,3685],[1797526800,3686,3717,3685,3714],[1797530400,3714,3725,3708,3715],[1797534000,3715,3720,3709,3720],[1797537600,3720,3722,3709,3711],[1797541200,3711,3711,3698,3700],[1797548400,3702,3704,3693,3696],[1797552000,3697,3706,3690,3705],[1797555600,3706,3718,3699,3709],[1797559200,3710,3715,3681,3684],[1797562800,3684,3686,3680,3682],[1797566400,3682,3682,3674,3677],[1797570000,3677,3684,3674,3676],[1797573600,3676,3682,3675,3676],[1797577200,3676,3678,3671,3674],[1797580800,3674,3680,3668,3669],[1797584400,3669,3670,3651,3656],[1797588000,3656,3659,3647,3658],[1797591600,3657,3658,3650,3652],[1797595200,3652,3664,3652,3660],[1797598800,3660,3663,3638,3641],[1797602400,3641,3648,3632,3637],[1797606000,3637,3644,3630,3642],[1797609600,3642,3656,3639,3651],[1797613200,3652,3661,3647,3659],[1797616800,3659,3667,3658,3659],[1797620400,3659,3661,3652,3658],[1797624000,3658,3661,3650,3651],[1797627600,3651,3664,3651,3664],[1797807600,3669,3680,3668,3678],[1797811200,3678,3692,3670,3689],[1797814800,3689,3694,3672,3674],[1797818400,3674,3676,3649,3654],[1797822000,3655,3662,3648,3661],[1797825600,3661,3674,3656,3671],[1797829200,3671,3673,3657,3662],[1797832800,3663,3664,3655,3657],[1797836400,3656,3660,3650,3654],[1797840000,3655,3655,3644,3649],[1797843600,3649,3655,3646,3653],[1797847200,3652,3653,3645,3647],[1797850800,3648,3652,3644,3646],[1797854400,3647,3647,3637,3641],[1797858000,3641,3652,3627,3631],[1797861600,3631,3639,3615,3628],[1797865200,3628,3635,3619,3633],[1797868800,3633,3636,3629,3631],[1797872400,3631,3631,3623,3625],[1797876000,3625,3629,3617,3622],[1797879600,3622,3625,3618,3621],[1797883200,3621,3622,3615,3621],[1797886800,3620,3624,3618,3621],[1797894000,3622,3632,3622,3628],[1797897600,3627,3631,3614,3618],[1797901200,3618,3624,3606,3616],[1797904800,3616,3622,3612,3613],[1797908400,3613,3630,3611,3615],[1797912000,3615,3615,3596,3599],[1797915600,3599,3610,3597,3610],[1797919200,3610,3614,3594,3595],[1797922800,3596,3605,3591,3598],[1797926400,3598,3604,3592,3603],[1797930000,3603,3607,3589,3590],[1797933600,3589,3594,3584,3591],[1797937200,3591,3597,3587,3592],[1797940800,3592,3596,3573,3574],[1797944400,3574,3589,3570,3587],[1797948000,3588,3624,3586,3610],[1797951600,3610,3619,3603,3606],[1797955200,3606,3608,3595,3599],[1797958800,3598,3600,3588,3590],[1797962400,3590,3596,3589,3593],[1797966000,3594,3601,3592,3597],[1797969600,3597,3603,3591,3603],[1797973200,3603,3603,3599,3602],[1797980400,3604,3609,3602,3606],[1797984000,3606,3608,3600,3605],[1797987600,3606,3610,3594,3599],[1797991200,3599,3613,3598,3607],[1797994800,3607,3607,3594,3595],[1797998400,3595,3597,3583,3584],[1798002000,3583,3600,3583,3596],[1798005600,3596,3597,3588,3595],[1798009200,3594,3612,3593,3610],[1798012800,3611,3612,3603,3609],[1798016400,3609,3615,3603,3603],[1798020000,3604,3610,3603,3608],[1798023600,3608,3611,3602,3604],[1798027200,3604,3606,3594,3600],[1798030800,3600,3608,3576,3578],[1798034400,3578,3584,3574,3583],[1798034822,3584,3584,3584,3584]],"240":[[1793203200,4040,4076,4023,4075],[1793217600,4075,4083,4049,4053],[1793232000,4053,4067,4034,4037],[1793246400,4036,4044,4019,4020],[1793260800,4020,4037,4013,4017],[1793275200,4016,4036,4014,4021],[1793289600,4021,4023,4002,4020],[1793304000,4020,4030,4004,4006],[1793318400,4006,4017,3986,3990],[1793332800,3990,4007,3961,3971],[1793347200,3970,3995,3960,3962],[1793361600,3962,3966,3887,3894],[1793376000,3894,3899,3865,3879],[1793390400,3879,3885,3867,3885],[1793563200,3889,3897,3887,3893],[1793577600,3893,3910,3886,3897],[1793592000,3897,3914,3892,3899],[1793606400,3899,3902,3886,3897],[1793620800,3897,3963,3891,3954],[1793635200,3954,3967,3935,3942],[1793649600,3942,3947,3933,3943],[1793664000,3944,3960,3920,3922],[1793678400,3922,3926,3902,3902],[1793692800,3902,3906,3890,3901],[1793707200,3902,3968,3894,3932],[1793721600,3932,3933,3914,3917],[1793736000,3917,3935,3913,3933],[1793750400,3933,3960,3914,3931],[1793764800,3931,4025,3929,4018],[1793779200,4018,4045,4017,4038],[1793793600,4039,4048,4024,4045],[1793808000,4045,4067,4035,4055],[1793822400,4055,4067,4053,4061],[1793836800,4061,4142,4057,4135],[1793851200,4135,4141,4104,4120],[1793865600,4119,4134,4115,4129],[1793880000,4128,4131,4072,4080],[1793894400,4080,4124,4079,4110],[1793908800,4110,4110,4066,4081],[1793923200,4081,4102,4036,4041],[1793937600,4040,4053,4030,4051],[1793952000,4051,4077,4046,4058],[1793966400,4058,4068,4021,4050],[1793980800,4050,4074,4049,4059],[1793995200,4059,4067,4056,4061],[1794168000,4065,4068,4048,4050],[1794182400,4050,4129,4050,4111],[1794196800,4110,4127,4078,4081],[1794211200,4080,4108,4080,4104],[1794225600,4103,4125,4061,4116],[1794240000,4116,4135,4095,4132],[1794254400,4131,4144,4128,4134],[1794268800,4134,4137,4103,4106],[1794283200,4106,4122,4103,4107],[1794297600,4107,4116,4062,4068],[1794312000,4068,4076,4027,4036],[1794326400,4036,4040,4007,4023],[1794340800,4024,4033,4019,4032],[1794355200,4032,4047,4020,4040],[1794369600,4039,4061,4034,4053],[1794384000,4053,4055,4038,4038],[1794398400,4039,4041,3994,3999],[1794412800,3998,4001,3976,3980],[1794427200,3980,3986,3969,3970],[1794441600,3970,3992,3960,3974],[1794456000,3974,3975,3947,3956],[1794470400,3956,3956,3916,3936],[1794484800,3935,3941,3843,3861],[1794499200,3861,3879,3856,3875],[1794513600,3875,3877,3863,3871],[1794528000,3871,3913,3869,3910],[1794542400,3910,3912,3878,3888],[1794556800,3887,3895,3876,3883],[1794571200,3884,3896,3861,3863],[1794585600,3863,3881,3857,3864],[1794600000,3864,3875,3859,3872],[1794772800,3875,3890,3866,3889],[1794787200,3889,3890,3848,3863],[1794801600,3862,3867,3821,3846],[1794816000,3845,3866,3840,3863],[1794830400,3863,3879,3847,3848],[1794844800,3848,3860,3830,3853],[1794859200,3853,3854,3837,3852],[1794873600,3851,3868,3832,3859],[1794888000,3859,3876,3852,3860],[1794902400,3860,3863,3842,3857],[1794916800,3857,3880,3825,3865],[1794931200,3864,3865,3835,3836],[1794945600,3836,3846,3830,3837],[1794960000,3837,3837,3773,3776],[1794974400,3776,3786,3752,3762],[1794988800,3762,3775,3746,3752],[1795003200,3752,3779,3731,3742],[1795017600,3743,3744,3708,3711],[1795032000,3711,3732,3708,3727],[1795046400,3727,3746,3680,3707],[1795060800,3707,3732,3707,3724],[1795075200,3724,3730,3706,3706],[1795089600,3706,3715,3659,3660],[1795104000,3660,3680,3653,3655],[1795118400,3655,3661,3578,3595],[1795132800,3594,3614,3504,3537],[1795147200,3537,3562,3501,3555],[1795161600,3556,3583,3554,3562],[1795176000,3562,3573,3514,3538],[1795190400,3538,3545,3489,3511],[1795204800,3511,3530,3490,3501],[1795377600,3554,3574,3552,3570],[1795392000,3570,3616,3554,3594],[1795406400,3594,3622,3589,3603],[1795420800,3604,3613,3586,3605],[1795435200,3605,3677,3598,3656],[1795449600,3656,3662,3624,3629],[1795464000,3628,3633,3604,3617],[1795478400,3616,3663,3611,3618],[1795492800,3617,3626,3599,3606],[1795507200,3606,3623,3592,3621],[1795521600,3621,3637,3550,3554],[1795536000,3554,3561,3538,3541],[1795550400,3542,3553,3531,3535],[1795564800,3534,3560,3518,3534],[1795579200,3533,3543,3497,3508],[1795593600,3508,3553,3498,3504],[1795608000,3505,3545,3440,3459],[1795622400,3458,3571,3457,3560],[1795636800,3560,3606,3558,3590],[1795651200,3590,3621,3565,3588],[1795665600,3588,3613,3587,3606],[1795780800,3657,3658,3629,3640],[1795795200,3640,3668,3631,3654],[1795982400,3679,3715,3678,3706],[1795996800,3706,3717,3672,3677],[1796011200,3677,3690,3659,3666],[1796025600,3666,3679,3660,3664],[1796040000,3665,3673,3621,3653],[1796054400,3652,3657,3637,3642],[1796068800,3642,3647,3630,3631],[1796083200,3631,3653,3599,3653],[1796097600,3653,3663,3636,3662],[1796112000,3662,3683,3653,3672],[1796126400,3672,3690,3616,3616],[1796140800,3616,3628,3606,3628],[1796155200,3628,3631,3604,3605],[1796169600,3606,3614,3581,3598],[1796184000,3598,3631,3597,3623],[1796198400,3624,3648,3623,3645],[1796212800,3645,3692,3642,3662],[1796227200,3662,3678,3651,3675],[1796241600,3675,3682,3652,3653],[1796256000,3654,3690,3649,3680],[1796270400,3680,3702,3656,3675],[1796284800,3675,3760,3658,3750],[1796299200,3749,3790,3737,3761],[1796313600,3761,3779,3748,3767],[1796328000,3768,3772,3737,3739],[1796342400,3739,3765,3697,3700],[1796356800,3700,3701,3640,3640],[1796371200,3640,3668,3640,3665],[1796385600,3665,3752,3640,3743],[1796400000,3743,3800,3743,3795],[1796414400,3796,3808,3769,3769],[1796587200,3807,3829,3806,3821],[1796601600,3821,3834,3765,3777],[1796616000,3777,3785,3764,3779],[1796630400,3779,3809,3771,3772],[1796644800,3773,3800,3760,3768],[1796659200,3768,3781,3758,3779],[1796673600,3779,3807,3779,3789],[1796688000,3790,3805,3773,3800],[1796702400,3800,3802,3777,3792],[1796716800,3792,3798,3783,3794],[1796731200,3794,3812,3768,3786],[1796745600,3786,3793,3771,3774],[1796760000,3774,3779,3760,3761],[1796774400,3762,3789,3746,3788],[1796788800,3788,3795,3759,3780],[1796803200,3778,3799,3767,3788],[1796817600,3788,3828,3779,3809],[1796832000,3809,3811,3726,3801],[1796846400,3802,3867,3752,3833],[1796860800,3834,3841,3763,3787],[1796875200,3786,3812,3774,3774],[1796889600,3774,3799,3764,3790],[1796904000,3790,3844,3736,3744],[1796918400,3744,3765,3702,3707],[1796932800,3707,3712,3671,3673],[1796947200,3674,3691,3649,3653],[1796961600,3653,3710,3648,3707],[1796976000,3707,3749,3706,3746],[1796990400,3746,3746,3690,3702],[1797004800,3702,3736,3700,3730],[1797019200,3729,3741,3726,3730],[1797192000,3738,3750,3736,3746],[1797206400,3746,3756,3709,3711],[1797220800,3711,3724,3707,3708],[1797235200,3708,3712,3682,3698],[1797249600,3698,3726,3672,3678],[1797264000,3678,3686,3662,3671],[1797278400,3671,3676,3659,3671],[1797292800,3671,3708,3663,3702],[1797307200,3701,3719,3698,3715],[1797321600,3715,3719,3700,3705],[1797336000,3705,3720,3679,3706],[1797350400,3706,3734,3699,3722],[1797364800,3722,3730,3701,3702],[1797379200,3702,3712,3676,3697],[1797393600,3696,3700,3681,3682],[1797408000,3682,3683,3653,3662],[1797422400,3662,3668,3622,3624],[1797436800,3624,3652,3619,3652],[1797451200,3652,3682,3648,3665],[1797465600,3665,3690,3657,3684],[1797480000,3685,3692,3680,3686],[1797494400,3685,3692,3675,3683],[1797508800,3684,3704,3666,3676],[1797523200,3677,3725,3674,3720],[1797537600,3720,3722,3693,3696],[1797552000,3697,3718,3680,3682],[1797566400,3682,3684,3671,3674],[1797580800,3674,3680,3647,3652],[1797595200,3652,3664,3630,3642],[1797609600,3642,3667,3639,3658],[1797624000,3658,3664,3650,3664],[1797796800,3669,3680,3668,3678],[1797811200,3678,3694,3648,3661],[1797825600,3661,3674,3650,3654],[1797840000,3655,3655,3644,3646],[1797854400,3647,3652,3615,3633],[1797868800,3633,3636,3617,3621],[1797883200,3621,3632,3615,3628],[1797897600,3627,3631,3606,3615],[1797912000,3615,3615,3591,3598],[1797926400,3598,3607,3584,3592],[1797940800,3592,3624,3570,3606],[1797955200,3606,3608,3588,3597],[1797969600,3597,3609,3591,3606],[1797984000,3606,3613,3594,3595],[1797998400,3595,3612,3583,3610],[1798012800,3611,3615,3602,3604],[1798027200,3604,3608,3574,3584]]};
+var TFNAME={"5":"5m","15":"15m","30":"30m","60":"1h","240":"4h","1440":"D","10080":"W","43200":"M"};
+var cv=document.getElementById("irisChart"),xBtn=document.getElementById("irisX"),prop=document.getElementById("irisProposal");
+var tf="15",view=null,plan=null,showEma=false,showCross=true,cross=null;
+var trendVisible=false; // v22 Long 24/12: mo chart lan dau KHONG thay trendline, bam Ke trendline moi hien
+var livePx=null,liveAt=null,liveOpen=null,liveHigh=null,liveLow=null;
+var candleInfo="Nến đang tải PAXG Binance quy đổi offset về spot gold-api.com…",candleOffset=null,candlesLive=false;
+// v16: nen theo chi so nen (nen thoi gian nghi cuoi tuan/ngay nhu TradingView) de chart khong bi khoang trong mat khuc
+// v21 fallback snapshot D/W/M: gop nen 4h snapshot (chi dung khi chua tai xong/loi fetch, banner se ghi ro snapshot cu)
+(function(){function agg(src,n){var out=[];for(var i=0;i<src.length;i+=n){var g=src.slice(i,i+n);out.push([g[0][0],g[0][1],Math.max.apply(null,g.map(function(c){return c[2]})),Math.min.apply(null,g.map(function(c){return c[3]})),g[g.length-1][4]])}return out}
+DATA["30"]=agg(DATA["15"],2);DATA["1440"]=agg(DATA["240"],6);DATA["10080"]=agg(DATA["240"],42);DATA["43200"]=agg(DATA["240"],180)})();
+var ORIG={};Object.keys(DATA).forEach(function(k){ORIG[k]=DATA[k].map(function(c){return c[0]});var st=parseInt(k,10)*60;DATA[k].forEach(function(c,i){c[0]=i*st})});
+var pointers={},drag=null,pinch=null;
+var R=92,B=28; // truc phai du rong cho nhan gia day du 3,658.29 khong cat cut
+function candles(){return DATA[tf]}
+function step(){var cs=candles();return cs[1][0]-cs[0][0]}
+function atr(cs,n){var s=0,c=0;for(var i=Math.max(1,cs.length-n);i<cs.length;i++){var tr=Math.max(cs[i][2]-cs[i][3],Math.abs(cs[i][2]-cs[i-1][4]),Math.abs(cs[i][3]-cs[i-1][4]));s+=tr;c++}return s/c}
+function swings(cs,hi){var out=[];for(var i=2;i<cs.length-2;i++){var v=cs[i][hi?2:3],ok=true;for(var j=-2;j<=2;j++){if(j&&((hi&&cs[i+j][2]>=v)||(!hi&&cs[i+j][3]<=v)))ok=false}if(ok)out.push([cs[i][0],v])}return out}
+// ===== v23: tu ke trendline tu swing that + cham diem rulebook muc 1,2,4 =====
+function swingsR(cs,hi,r){
+ var out=[];
+ for(var i=r;i<cs.length-r;i++){var v=cs[i][hi?2:3],ok=true,prom=1e18;
+  for(var j=-r;j<=r;j++){if(!j)continue;var w=cs[i+j][hi?2:3];
+   if(hi?(w>=v):(w<=v))ok=false;
+   prom=Math.min(prom,hi?v-w:w-v);}
+  if(ok)out.push({t:cs[i][0],p:v,i:i,prom:prom,hi:hi});}
+ return out;
+}
+function lineAt(L,t){return L.a.p+(L.b.p-L.a.p)*(t-L.a.t)/(L.b.t-L.a.t)}
+function bestLine(sw,cs,px,a,nowT,stp){
+ var best=null;
+ for(var i=0;i<sw.length;i++)for(var j=i+1;j<sw.length;j++){
+  var A=sw[i],B=sw[j];if(B.i-A.i<4)continue;
+  var slope=(B.p-A.p)/(B.i-A.i); // gia moi nen
+  if(Math.abs(slope)>a*0.45)continue;
+  var L={a:A,b:B,hi:A.hi,slope:slope};
+  var atNow=lineAt(L,nowT);
+  if(Math.abs(atNow-px)>7*a)continue;
+  var touches=0;
+  sw.forEach(function(q){if(Math.abs(q.p-lineAt(L,q.t))<=0.4*a)touches++});
+  // phat duong bi xuyen sau boi than nen sau diem neo cuoi
+  var viol=0;
+  for(var k=B.i;k<cs.length;k++){var lv=lineAt(L,cs[k][0]);
+   if(A.hi&&cs[k][4]>lv+0.5*a)viol++;
+   if(!A.hi&&cs[k][4]<lv-0.5*a)viol++;}
+  var recency=1-Math.min(1,(cs.length-1-B.i)/120);
+  var score=touches*10+Math.min(12,(A.prom+B.prom)/a*3)+recency*8-Math.abs(atNow-px)/a*1.2-viol*6-Math.abs(slope)/a*4;
+  if(!best||score>best.score){L.score=score;L.touches=touches;L.atNow=atNow;L.viol=viol;best=L;}
+ }
+ return best;
+}
+function bandNear(sw,px,a,above){
+ var cands=sw.filter(function(q){return above?q.p>px+0.15*a:q.p<px-0.15*a});
+ if(!cands.length)return null;
+ cands.sort(function(x,y){return Math.abs(x.p-px)-Math.abs(y.p-px)});
+ var seed=cands[0],grp=cands.filter(function(q){return Math.abs(q.p-seed.p)<=0.7*a});
+ var ps=grp.map(function(q){return q.p});
+ var lo=Math.min.apply(null,ps),hi=Math.max.apply(null,ps);
+ if(hi-lo<0.3*a){var m=(hi+lo)/2;lo=m-0.15*a;hi=m+0.15*a;}
+ return {lo:lo,hi:hi,mid:(lo+hi)/2,n:grp.length,above:above};
+}
+function tfBias(k){
+ var cs=DATA[k];if(!cs||cs.length<60)return 0;
+ var e=ema(cs,50),last=cs[cs.length-1],prev=cs[cs.length-21];
+ var s=0;if(last[4]>e[e.length-1][1])s++;else s--;
+ if(last[4]>prev[4])s++;else s--;
+ var sh=swingsR(cs.slice(-120),true,2),sl2=swingsR(cs.slice(-120),false,2);
+ if(sh.length>1)s+=sh[sh.length-1].p>sh[sh.length-2].p?1:-1;
+ if(sl2.length>1)s+=sl2[sl2.length-1].p>sl2[sl2.length-2].p?1:-1;
+ return s; // -4..4
+}
+function makePlan(){
+ var csAll=candles(),last=csAll[csAll.length-1],px=(livePx!=null?livePx:last[4]);
+ var cfg={"5":{look:170,r:2,slMin:3,slMax:5,bars:12,hold:14,role:"5m thực thi/trigger, không quyết bias"},
+  "15":{look:190,r:2,slMin:4,slMax:7,bars:12,hold:14,role:"15m quyết định + entry intraday"},
+  "30":{look:200,r:2,slMin:5,slMax:8,bars:11,hold:13,role:"30m entry intraday + xác nhận, cầu nối 15m–1h"},
+  "60":{look:210,r:3,slMin:6,slMax:10,bars:10,hold:12,role:"1h xác nhận swing/break/retest"},
+  "240":{look:230,r:3,slMin:8,slMax:25,bars:8,hold:10,role:"4h bản đồ tuần, mốc hủy, TP cuối"},
+  "1440":{look:200,r:2,slMin:12,slMax:45,bars:6,hold:8,role:"D bias ngày, đóng ngày là thẩm phán"},
+  "10080":{look:140,r:2,slMin:25,slMax:90,bars:5,hold:7,role:"W bias dài, plan tuần, TP xa"},
+  "43200":{look:100,r:2,slMin:40,slMax:160,bars:4,hold:6,role:"M regime, đích macro, không entry tháng"}}[tf];
+ var cs=csAll.slice(-cfg.look),a=Math.max(atr(csAll,14),0.5),stp=step(),nowT=last[0];
+ var sh=swingsR(cs,true,cfg.r),slo=swingsR(cs,false,cfg.r);
+ var lineH=bestLine(sh,cs,px,a,nowT,stp),lineL=bestLine(slo,cs,px,a,nowT,stp);
+ var master=null,secondary=null;
+ if(lineH&&lineL){if(lineH.score>=lineL.score){master=lineH;secondary=lineL}else{master=lineL;secondary=lineH}}
+ else master=lineH||lineL;
+ var bandUp=bandNear(sh,px,a,true),bandDn=bandNear(slo,px,a,false);
+ // Huong: master khang cu (dinh) -> canh SELL tai cham; master ho tro (day) -> canh BUY tai cham
+ var dir=master?(master.hi?"SELL":"BUY"):"WAIT";
+ var band=dir==="SELL"?bandUp:(dir==="BUY"?bandDn:null);
+ var oppBand=dir==="SELL"?bandDn:bandUp;
+ // Giao diem master x bang: giai t sao cho lineAt=band.mid
+ var crossT=null,crossP=null;
+ if(master&&band&&Math.abs(master.slope)>1e-9){
+  var idxCross=(band.mid-master.a.p)/master.slope+master.a.i;
+  var tCross=cs[0][0]+idxCross*stp;
+  if(tCross>nowT-stp*30&&tCross<nowT+stp*cfg.bars*3){crossT=tCross;crossP=band.mid;}
+ }
+ var entry,entryT;
+ // Entry uu tien cham trendline master (mau Long: cham duong dao chieu); bang chi keo entry khi gan duong
+ var masterEntry=master?lineAt(master,nowT+stp*cfg.bars):px;
+ if(crossP!=null&&crossT>=nowT){entry=crossP;entryT=crossT;}
+ else if(master){entry=masterEntry;entryT=nowT+stp*cfg.bars;
+  if(band&&Math.abs(band.mid-masterEntry)<=0.8*a)entry=(band.mid+masterEntry)/2;}
+ else if(band){entry=band.mid;entryT=nowT+stp*cfg.bars;}
+ else{entry=px;entryT=nowT+stp*cfg.bars;}
+ if(entryT<nowT+stp*2)entryT=nowT+stp*cfg.bars;
+ // Zigzag keo dai theo khoang cach gia phai di, tranh net doc vo ly khi entry xa
+ var distBars=Math.min(40,Math.max(cfg.bars,Math.round(Math.abs(entry-px)/a)*cfg.bars));
+ if(crossT==null||crossT<nowT)entryT=nowT+stp*distBars;
+ if(master&&crossP==null)entry=lineAt(master,entryT)+(band&&Math.abs(band.mid-masterEntry)<=0.8*a?(band.mid-masterEntry)/2:0);
+ var distEntry=Math.abs(px-entry);
+ var atZone=distEntry<=0.6*a, nearZone=distEntry<=1.6*a;
+ if(atZone)entry=px; // dang tai vung: entry zone = gia hien tai
+ var buf=Math.max(cfg.slMin*0.35,0.35*a);
+ var sl,tp1,tp2,tp3;
+ if(dir==="SELL"){
+  sl=Math.max(entry,(band&&Math.abs(band.mid-entry)<=1.2*a)?band.hi:entry,master?lineAt(master,entryT):entry)+buf;
+  if(sl-entry<cfg.slMin)sl=entry+cfg.slMin;
+  if(sl-entry>cfg.slMax&&!band)sl=entry+cfg.slMax;
+  tp1=oppBand?oppBand.hi:entry-2*(sl-entry);
+  tp2=tp1-Math.max(1.2*a,(sl-entry));
+  tp3=tp2-Math.max(1.8*a,1.5*(sl-entry));
+ }else if(dir==="BUY"){
+  sl=Math.min(entry,(band&&Math.abs(band.mid-entry)<=1.2*a)?band.lo:entry,master?lineAt(master,entryT):entry)-buf;
+  if(entry-sl<cfg.slMin)sl=entry-cfg.slMin;
+  if(entry-sl>cfg.slMax&&!band)sl=entry-cfg.slMax;
+  tp1=oppBand?oppBand.lo:entry+2*(entry-sl);
+  tp2=tp1+Math.max(1.2*a,(entry-sl));
+  tp3=tp2+Math.max(1.8*a,1.5*(entry-sl));
+ }else{sl=px-a;tp1=px+a;tp2=px+2*a;tp3=px+3*a;}
+ // TP bac thang tai ke/bang gan nhat truoc, khong nhay thang toi bang doi dien xa
+ if(dir!=="WAIT"){
+  var cands=[];
+  if(dir==="SELL"){
+   if(bandUp&&bandUp.mid<entry-0.5*a)cands.push(bandUp.mid);
+   if(bandDn){cands.push(bandDn.hi);cands.push(bandDn.lo-0.8*a);cands.push(bandDn.lo-2*a);}
+   cands=cands.filter(function(v){return v<entry-0.3*a}).sort(function(x,y){return y-x});
+  }else{
+   if(bandDn&&bandDn.mid>entry+0.5*a)cands.push(bandDn.mid);
+   if(bandUp){cands.push(bandUp.lo);cands.push(bandUp.hi+0.8*a);cands.push(bandUp.hi+2*a);}
+   cands=cands.filter(function(v){return v>entry+0.3*a}).sort(function(x,y){return x-y});
+  }
+  var uniq=[];cands.forEach(function(v){if(!uniq.length||Math.abs(v-uniq[uniq.length-1])>0.4*a)uniq.push(v)});
+  if(uniq.length)tp1=uniq[0];
+  if(uniq.length>1)tp2=uniq[1];else tp2=tp1+(dir==="SELL"?-1:1)*Math.max(1.2*a,Math.abs(entry-sl));
+  if(uniq.length>2)tp3=uniq[2];else tp3=tp2+(dir==="SELL"?-1:1)*Math.max(1.8*a,1.5*Math.abs(entry-sl));
+ }
+ var risk=Math.abs(entry-sl)||a;
+ var rr1=Math.abs(tp1-entry)/risk,rr2=Math.abs(tp2-entry)/risk,rr3=Math.abs(tp3-entry)/risk;
+ // Trigger: 3 nen gan nhat tu choi tai vung (rau dai + dong nguoc huong)
+ var trigger=0,trigTxt="chưa có trigger khung nhỏ";
+ if(atZone||nearZone){
+  for(var i=Math.max(0,csAll.length-3);i<csAll.length;i++){var c=csAll[i],rng=c[2]-c[3]||1;
+   if(dir==="SELL"&&c[2]-Math.max(c[1],c[4])>0.45*rng&&c[4]<c[1]){trigger=15;trigTxt="nến từ chối phía trên tại vùng";}
+   if(dir==="BUY"&&Math.min(c[1],c[4])-c[3]>0.45*rng&&c[4]>c[1]){trigger=15;trigTxt="nến rút chân tại vùng";}
+  }
+  if(!trigger){var lc=csAll[csAll.length-1];
+   if((dir==="SELL"&&lc[4]<lc[1])||(dir==="BUY"&&lc[4]>lc[1])){trigger=8;trigTxt="nến cuối thuận hướng nhưng chưa từ chối rõ";}}
+ }
+ // Trang thai duong: GIU / VO / RETEST theo dong nen gan nhat so master
+ var state="GIỮ";
+ if(master){
+  var lv=lineAt(master,nowT),beyond=master.hi?last[4]>lv+0.3*a:last[4]<lv-0.3*a;
+  var nearLine=Math.abs(px-lv)<=0.6*a;
+  if(beyond)state="VỠ";else if(nearLine&&master.viol>0)state="RETEST";else state="GIỮ";
+ }
+ // Cham diem rulebook muc 4
+ var bD=tfBias("1440"),b4=tfBias("240"),b1=tfBias("60");
+ var want=dir==="BUY"?1:-1;
+ var biasSum=(bD+b4+b1)*want;
+ var sBias=biasSum>=6?20:biasSum>=3?14:biasSum>=0?8:0;
+ if(dir==="WAIT")sBias=0;
+ var sConf=(master&&band&&crossP!=null)?18:(master&&band)?16:master?6:0;
+ if(band&&band.n>=2)sConf=Math.min(20,sConf+2);
+ var sRR=rr2>=3?20:rr2>=2?15:rr1>=1?10:0;
+ if(risk>cfg.slMax*1.6)sRR=Math.min(sRR,10);
+ var sPos=atZone?10:nearZone?6:0;
+ var sGate=5; // chua co feed DXY/EMA89 tren trang: trung tinh, khong bia
+ var sCtx=2;  // chua co lich tin tren trang
+ var score=sBias+sConf+trigger+sRR+sPos+sGate+sCtx;
+ if(!sBias||!sRR||!sPos)score=Math.min(score,59);
+ var verdict,action;
+ if(dir==="WAIT"||!master){verdict="WAIT";action="Chưa kẻ được master đủ rõ từ swing — đứng ngoài.";}
+ else if(score>=75&&trigger>=10){verdict=dir+" DEMO";action="Đủ ngưỡng ≥75 + có trigger: Iris mở demo + báo Long (trang không tự mở lệnh thật).";}
+ else if(score>=60){verdict="CHỜ "+dir;action="60–74: chỉ báo Long, đặt limit chờ retest/trigger, chấm lại khi trigger xuất hiện.";}
+ else if(score>=45){verdict="WAIT";action="45–59: WAIT, ghi plan chờ, không mở demo.";}
+ else{verdict="BỎ";action="Dưới 45: bỏ kèo.";}
+ if(!atZone&&!nearZone&&verdict.indexOf("DEMO")>=0){verdict="CHỜ "+dir;action="Giá chưa về vùng entry — không đuổi, chờ chạm vùng.";}
+ var holdT=entryT+stp*cfg.hold;
+ var breakPx=dir==="SELL"?entry+Math.abs(tp1-entry)*0.7:entry-Math.abs(tp1-entry)*0.7;
+ var fib=null;
+ if(tf==="10080"||tf==="43200"){
+  var hh=Math.max.apply(null,cs.map(function(c){return c[2]})),ll=Math.min.apply(null,cs.map(function(c){return c[3]}));
+  fib=[0.236,0.382,0.5,0.618,0.786].map(function(r){return {r:r,p:hh-(hh-ll)*r}});
+ }
+ function fmtT(t){var idx=Math.round(t/stp),ot=ORIG[tf][Math.max(0,Math.min(ORIG[tf].length-1,idx))];
+  var d=new Date(ot*1000);return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();}
+ var anchors=master?("neo "+fmtT(master.a.t)+" @ "+master.a.p.toFixed(1)+" → "+fmtT(master.b.t)+" @ "+master.b.p.toFixed(1)+", "+master.touches+" lần chạm"):"không neo";
+ var why=cfg.role+". Master "+(master?(master.hi?"kháng cự nối đỉnh swing":"hỗ trợ nối đáy swing"):"—")+" ("+anchors+"), trạng thái "+state+". "
+  +(band?("Băng "+(dir==="SELL"?"kháng cự":"hỗ trợ")+" "+band.lo.toFixed(1)+"–"+band.hi.toFixed(1)+" ("+band.n+" swing). "):"Chưa có băng gần giá. ")
+  +(crossP!=null?"Giao điểm chéo × băng tại "+crossP.toFixed(1)+". ":"")
+  +"Trigger: "+trigTxt+". Bias D/4h/1h: "+bD+"/"+b4+"/"+b1+" (thang -4..4). DXY/EMA89: chưa có feed trên trang, chấm trung tính. "
+  +"SL ngoài "+(dir==="SELL"?"băng/trendline trên":"băng/trendline dưới")+", TP bậc thang tại băng đối diện/kế tiếp. ATR "+TFNAME[tf]+" "+a.toFixed(1)+".";
+ return {p1:master?[master.a.t,master.a.p]:[nowT,px],p2:master?[master.b.t,master.b.p]:[nowT,px],
+  master:master,secondary:secondary,bandUp:bandUp,bandDn:bandDn,band:band,oppBand:oppBand,
+  crossT:crossT,crossP:crossP,dir:dir,state:state,verdict:verdict,action:action,
+  entry:entry,entryT:entryT,sl:sl,tp:tp1,tp1:tp1,tp2:tp2,tp3:tp3,rr1:rr1,rr2:rr2,rr3:rr3,risk:risk,
+  score:score,parts:{bias:sBias,conf:sConf,trigger:trigger,rr:sRR,pos:sPos,gate:sGate,ctx:sCtx},
+  px:px,atr:a,nowT:nowT,retest:entry,retestT:entryT,holdT:holdT,holdPx:tp1,breakT:holdT,breakPx:breakPx,
+  touch:entry,touchT:entryT,tpT:holdT,rebT:holdT,reb:tp1,fib:fib,anchors:anchors,
+  zoneTop:px+0.35*a,zoneBot:px-0.35*a,kind:cfg.role,why:why,atZone:atZone,nearZone:nearZone};
+}
+function fit(n){
+ var cs=candles(),defN={"1440":60,"10080":26,"43200":18}[tf]||110,vis=n?cs.slice(-n):cs.slice(-defN);
+ var hi=Math.max.apply(null,vis.map(function(c){return c[2]})),lo=Math.min.apply(null,vis.map(function(c){return c[3]}));
+ if(plan&&trendVisible){hi=Math.max(hi,plan.holdPx,plan.zoneTop,plan.sl,plan.tp3,plan.breakPx);lo=Math.min(lo,plan.breakPx,plan.zoneBot,plan.sl,plan.tp3)}
+ if(livePx!=null){hi=Math.max(hi,livePx);lo=Math.min(lo,livePx)}
+ var pad=(hi-lo)*0.08||1;
+ view={t0:vis[0][0],t1:vis[vis.length-1][0]+step()*52,pMin:lo-pad,pMax:hi+pad};
+}
+function plotW(){return Math.max(50,cv.clientWidth-R)}
+function plotH(){return Math.max(50,cv.clientHeight-B)}
+function X(t){return (t-view.t0)/(view.t1-view.t0)*plotW()}
+function Y(p){return plotH()-(p-view.pMin)/(view.pMax-view.pMin)*plotH()}
+function visibleCandles(){return Math.max(1,Math.round((view.t1-view.t0)/step()))}
+function clampView(){
+ var cs=candles(),minSpan=step()*10,maxSpan=step()*(cs.length+20),span=view.t1-view.t0;
+ if(span<minSpan){var c=(view.t0+view.t1)/2;view.t0=c-minSpan/2;view.t1=c+minSpan/2}
+ if(span>maxSpan){var c2=(view.t0+view.t1)/2;view.t0=c2-maxSpan/2;view.t1=c2+maxSpan/2}
+ var pSpan=view.pMax-view.pMin;
+ if(pSpan<2){var pc=(view.pMin+view.pMax)/2;view.pMin=pc-1;view.pMax=pc+1}
+ if(pSpan>4000){var pc2=(view.pMin+view.pMax)/2;view.pMin=pc2-2000;view.pMax=pc2+2000}
+}
+function zoomAt(mx,my,f,axis){
+ var PW=plotW(),PH=plotH();
+ var tc=view.t0+(view.t1-view.t0)*Math.min(1,Math.max(0,mx/PW));
+ var pc=view.pMin+(view.pMax-view.pMin)*(1-Math.min(1,Math.max(0,my/PH)));
+ if(axis!=="y"){view.t0=tc-(tc-view.t0)*f;view.t1=tc+(view.t1-tc)*f}
+ if(axis!=="x"){view.pMin=pc-(pc-view.pMin)*f;view.pMax=pc+(view.pMax-pc)*f}
+ clampView();draw();
+}
+function zoomCenter(f){zoomAt(plotW()/2,plotH()/2,f)}
+function ema(cs,n){var k=2/(n+1),out=[],v=cs[0][4];cs.forEach(function(c,i){v=i?v+(c[4]-v)*k:c[4];out.push([c[0],v])});return out}
+function legend(c){
+ var el=document.getElementById("legendOhlc");if(!el||!c)return;
+ var ch=c[4]-c[1],cls=ch>=0?"up":"dn",sgn=ch>=0?"+":"";
+ el.innerHTML='O <span class="'+cls+'">'+c[1].toFixed(3)+'</span> H <span class="'+cls+'">'+c[2].toFixed(3)+'</span> L <span class="'+cls+'">'+c[3].toFixed(3)+'</span> C <span class="'+cls+'">'+c[4].toFixed(3)+'</span> <span class="'+cls+'">'+sgn+ch.toFixed(3)+' ('+sgn+(ch/c[1]*100).toFixed(2)+'%)</span>';
+}
+function draw(){
+ var W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+ if(!W||!H)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+ x.fillStyle="#131722";x.fillRect(0,0,W,H);
+ var PW=plotW(),PH=plotH(),cs=candles(),st=step();
+ x.font="12px sans-serif";
+ for(var i=0;i<=7;i++){var p=view.pMin+(view.pMax-view.pMin)*i/7,y=Y(p);
+  x.strokeStyle="#1e222d";x.beginPath();x.moveTo(0,y);x.lineTo(PW,y);x.stroke();
+x.fillStyle="#9aa4b2";x.font="11px sans-serif";var _pl=p.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});x.fillText(_pl,Math.min(PW+6,W-x.measureText(_pl).width-4),y+4);x.font="12px sans-serif"}
+ for(var k=0;k<=6;k++){var t=view.t0+(view.t1-view.t0)*k/6;
+  x.strokeStyle="#1e222d";x.beginPath();x.moveTo(X(t),0);x.lineTo(X(t),PH);x.stroke();
+  var _idx=Math.max(0,Math.min(ORIG[tf].length-1,Math.round(t/st))),_ot=ORIG[tf][_idx]+(Math.round(t/st)-_idx)*st,d=new Date(_ot*1000),lab=(tf==="43200"||tf==="10080")?(d.getMonth()+1)+"/"+d.getFullYear():(tf==="1440"||tf==="240"||tf==="60")?d.getDate()+"/"+(d.getMonth()+1):d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
+  x.fillStyle="#787b86";x.fillText(lab,Math.min(PW-34,Math.max(2,X(t)-14)),H-9)}
+ var bw=Math.max(1,PW/((view.t1-view.t0)/st)*0.65);
+ cs.forEach(function(c){if(c[0]<view.t0-st||c[0]>view.t1)return;var up=c[4]>=c[1];
+  x.strokeStyle=up?"#26a69a":"#ef5350";x.fillStyle=x.strokeStyle;x.lineWidth=1;
+  x.beginPath();x.moveTo(X(c[0]),Y(c[2]));x.lineTo(X(c[0]),Y(c[3]));x.stroke();
+  var y1=Y(Math.max(c[1],c[4])),y2=Y(Math.min(c[1],c[4]));
+  x.fillRect(X(c[0])-bw/2,y1,bw,Math.max(1,y2-y1))});
+ if(showEma){[[20,"#2962ff"],[50,"#ff6d00"]].forEach(function(cfg){
+  x.strokeStyle=cfg[1];x.lineWidth=1.4;x.beginPath();var started=false;
+  ema(cs,cfg[0]).forEach(function(pt){if(pt[0]<view.t0||pt[0]>view.t1)return;
+   if(!started){x.moveTo(X(pt[0]),Y(pt[1]));started=true}else x.lineTo(X(pt[0]),Y(pt[1]))});
+  x.stroke()})}
+ var last=cs[cs.length-1];
+ x.strokeStyle="#787b86";x.setLineDash([4,4]);x.beginPath();x.moveTo(0,Y(last[4]));x.lineTo(PW,Y(last[4]));x.stroke();x.setLineDash([]);
+ x.fillStyle=last[4]>=last[1]?"#26a69a":"#ef5350";x.fillRect(PW+1,Y(last[4])-10,R-3,20);
+ x.fillStyle="#fff";x.font="bold 11px sans-serif";var _ll=last[4].toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});x.fillText(_ll,Math.min(PW+5,W-x.measureText(_ll).width-3),Y(last[4])+4);
+ if(plan&&trendVisible){
+  function hline(v,color,label){x.strokeStyle=color;x.lineWidth=1.6;x.setLineDash([7,5]);
+   x.beginPath();x.moveTo(0,Y(v));x.lineTo(PW,Y(v));x.stroke();x.setLineDash([]);
+   x.font="bold 12px sans-serif";var w=x.measureText(label).width;
+   x.fillStyle="rgba(5,8,13,.82)";x.fillRect(8,Y(v)-21,w+10,18);x.fillStyle=color;x.fillText(label,13,Y(v)-8);
+   x.fillStyle=color;x.fillRect(PW+1,Y(v)-10,R-3,20);x.fillStyle="#0b0e14";x.fillText(v.toFixed(1),PW+6,Y(v)+4)}
+  function bandRect(b,color,label){if(!b)return;
+   x.fillStyle=color+"2b";x.fillRect(0,Y(b.hi),PW,Y(b.lo)-Y(b.hi));
+   x.strokeStyle=color;x.lineWidth=1.2;x.strokeRect(0,Y(b.hi),PW,Y(b.lo)-Y(b.hi));
+   x.font="bold 12px sans-serif";x.fillStyle=color;
+   x.fillText(label+" "+b.lo.toFixed(1)+"–"+b.hi.toFixed(1),10,Y(b.hi)-6)}
+  bandRect(plan.bandUp,"#fb7185","BĂNG KHÁNG CỰ");
+  bandRect(plan.bandDn,"#34d399","BĂNG HỖ TRỢ");
+  // Fibonacci chi W/M (luat Long)
+  if(plan.fib){plan.fib.forEach(function(f){
+   x.strokeStyle="rgba(56,189,248,.45)";x.lineWidth=1;x.setLineDash([3,5]);
+   x.beginPath();x.moveTo(0,Y(f.p));x.lineTo(PW,Y(f.p));x.stroke();x.setLineDash([]);
+   x.font="11px sans-serif";x.fillStyle="#38bdf8";
+   x.fillText("Fibo "+TFNAME[tf]+" "+f.r+" · "+f.p.toFixed(1),PW-170,Y(f.p)-4)})}
+  // duong phu
+  if(plan.secondary){var sL=plan.secondary;
+   x.strokeStyle="rgba(45,212,191,.75)";x.lineWidth=1.6;x.setLineDash([6,5]);x.beginPath();
+   x.moveTo(X(sL.a.t),Y(sL.a.p));x.lineTo(X(plan.holdT),Y(lineAt(sL,plan.holdT)));x.stroke();x.setLineDash([]);
+   [sL.a,sL.b].forEach(function(pt){x.fillStyle="#2dd4bf";x.beginPath();x.arc(X(pt.t),Y(pt.p),3.5,0,7);x.fill()});
+   x.font="bold 11px sans-serif";x.fillStyle="#2dd4bf";x.fillText("đường phụ",Math.max(8,X(sL.b.t)+8),Y(sL.b.p)-8)}
+  // master keo dai toi tuong lai + diem neo kiem chung
+  if(plan.master){var mL=plan.master;
+   x.strokeStyle="#f5c542";x.lineWidth=2.6;x.beginPath();
+   x.moveTo(X(mL.a.t),Y(mL.a.p));x.lineTo(X(plan.holdT),Y(lineAt(mL,plan.holdT)));x.stroke();
+   [mL.a,mL.b].forEach(function(pt){x.fillStyle="#f5c542";x.beginPath();x.arc(X(pt.t),Y(pt.p),5,0,7);x.fill();
+    x.strokeStyle="#131722";x.lineWidth=1.5;x.stroke();
+    x.font="bold 11px sans-serif";x.fillStyle="#f5c542";x.fillText(pt.p.toFixed(1),X(pt.t)+8,Y(pt.p)-8)});
+   x.font="bold 13px sans-serif";x.fillStyle="#f5c542";
+   x.fillText("MASTER "+TFNAME[tf]+" · "+plan.state+" · "+mL.touches+" chạm",Math.max(8,Math.min(PW-260,X(mL.a.t))),Math.max(16,Y(mL.a.p)-12))}
+  // giao diem cheo x bang
+  if(plan.crossT!=null&&plan.crossP!=null){
+   x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.arc(X(plan.crossT),Y(plan.crossP),8,0,7);x.stroke();
+   x.fillStyle="#fff";x.beginPath();x.arc(X(plan.crossT),Y(plan.crossP),3,0,7);x.fill();
+   x.font="bold 12px sans-serif";x.fillText("GIAO ĐIỂM "+plan.crossP.toFixed(1),Math.min(PW-170,X(plan.crossT)+12),Y(plan.crossP)-12)}
+  // hop do SL / xanh TP tu entryT
+  var bx1=X(plan.entryT),bx2=X(plan.holdT);
+  x.fillStyle="rgba(239,83,80,.20)";x.fillRect(bx1,Y(Math.max(plan.entry,plan.sl)),bx2-bx1,Math.abs(Y(plan.sl)-Y(plan.entry)));
+  x.fillStyle="rgba(38,166,154,.20)";x.fillRect(bx1,Y(Math.max(plan.entry,plan.tp1)),bx2-bx1,Math.abs(Y(plan.tp1)-Y(plan.entry)));
+  x.font="bold 12px sans-serif";x.fillStyle="#ef5350";
+  x.fillText("SL "+plan.sl.toFixed(1)+" · rủi ro "+plan.risk.toFixed(1),bx1+6,Y(plan.sl)+(plan.sl>plan.entry?-6:16));
+  x.fillStyle="#26a69a";
+  x.fillText("TP1 "+plan.tp1.toFixed(1)+" · RR "+plan.rr1.toFixed(2)+"R",bx1+6,Y(plan.tp1)+(plan.tp1>plan.entry?16:-6));
+  // zigzag 2 nhanh: gia hien tai -> cham entry (dao chieu) -> TP ; nhanh vo -> SL phia doi dien
+  x.strokeStyle="#e5edf7";x.lineWidth=2.8;x.setLineDash([6,4]);x.beginPath();
+  x.moveTo(X(plan.nowT),Y(plan.px));x.lineTo(X(plan.entryT),Y(plan.entry));x.stroke();x.setLineDash([]);
+  x.strokeStyle="#22c55e";x.lineWidth=2.8;x.beginPath();
+  x.moveTo(X(plan.entryT),Y(plan.entry));x.lineTo(X(plan.holdT),Y(plan.tp1));x.stroke();
+  x.strokeStyle="#ef5350";x.beginPath();
+  x.moveTo(X(plan.entryT),Y(plan.entry));x.lineTo(X(plan.holdT),Y(plan.breakPx));x.stroke();
+  x.fillStyle="#fff";x.beginPath();x.arc(X(plan.nowT),Y(plan.px),5,0,7);x.fill();
+  x.fillStyle="#38bdf8";x.beginPath();x.arc(X(plan.entryT),Y(plan.entry),5.5,0,7);x.fill();
+  x.font="bold 12px sans-serif";x.fillStyle="#38bdf8";
+  x.fillText("CHẠM → ĐẢO CHIỀU "+plan.entry.toFixed(1),Math.min(PW-230,X(plan.entryT)+8),Y(plan.entry)-10);
+  x.fillStyle="#22c55e";x.fillText("GIỮ → TP1 "+plan.tp1.toFixed(1),Math.min(PW-190,X(plan.holdT)-160),Y(plan.tp1)-10);
+  x.fillStyle="#ef5350";x.fillText("VỠ → HỦY "+plan.breakPx.toFixed(1),Math.min(PW-190,X(plan.holdT)-160),Y(plan.breakPx)+18);
+  hline(plan.entry,"#38bdf8","ENTRY "+plan.dir+" "+plan.entry.toFixed(1));
+  hline(plan.tp1,"#34d399","TP1 "+plan.tp1.toFixed(1)+" · "+plan.rr1.toFixed(2)+"R");
+  hline(plan.tp2,"#34d399","TP2 "+plan.tp2.toFixed(1)+" · "+plan.rr2.toFixed(2)+"R");
+  hline(plan.tp3,"#34d399","TP3 "+plan.tp3.toFixed(1)+" · "+plan.rr3.toFixed(2)+"R");
+  hline(plan.sl,"#fb7185","SL "+plan.sl.toFixed(1));
+ }
+ if(livePx!=null&&view){
+  // v19: duong gia live neo dung truc gia Y(livePx) — zoom/pan chi doi view, khong doi gia
+  var ly=Y(livePx),lx=X(last[0]+st),lup=livePx>=(liveOpen==null?livePx:liveOpen);
+  x.strokeStyle="#f5c542";x.lineWidth=2;x.setLineDash([8,5]);
+  x.beginPath();x.moveTo(0,ly);x.lineTo(PW,ly);x.stroke();x.setLineDash([]);
+  // nen live dang hinh thanh tu luc mo trang (open/high/low tu tick live trong phien, khong bia nen lich su)
+  if(liveOpen!=null&&lx>-20&&lx<PW+20){
+   x.strokeStyle=lup?"#26a69a":"#ef5350";x.fillStyle=x.strokeStyle;x.lineWidth=2;
+   x.beginPath();x.moveTo(lx,Y(liveHigh));x.lineTo(lx,Y(liveLow));x.stroke();
+   var ly1=Y(Math.max(liveOpen,livePx)),ly2=Y(Math.min(liveOpen,livePx));
+   x.fillRect(lx-Math.max(3,bw/2),ly1,Math.max(6,bw),Math.max(2,ly2-ly1));
+   x.strokeStyle="#f5c542";x.lineWidth=1.6;x.strokeRect(lx-Math.max(3,bw/2),ly1,Math.max(6,bw),Math.max(2,ly2-ly1));
+  }
+  x.fillStyle="#f5c542";x.beginPath();x.arc(Math.min(PW-6,Math.max(6,lx)),Math.min(PH-6,Math.max(6,ly)),5,0,7);x.fill();
+  x.strokeStyle="#131722";x.lineWidth=1.5;x.stroke();
+  var liveLab="● LIVE "+livePx.toFixed(2)+" gold-api spot"+(liveAt?" · "+liveAt:"");
+  x.font="bold 12px sans-serif";var llw=x.measureText(liveLab).width;
+  var labY=Math.min(PH-24,Math.max(4,ly-26));
+  x.fillStyle="rgba(5,8,13,.88)";x.fillRect(8,labY,llw+12,20);
+  x.fillStyle="#f5c542";x.fillText(liveLab,14,labY+14);
+  var ay=Math.min(PH-10,Math.max(10,ly));
+  x.fillStyle="#f5c542";x.fillRect(PW+1,ay-10,R-3,20);
+  x.fillStyle="#0b0e14";x.font="bold 12px sans-serif";
+  var _lv=(ly<10?"↑ ":ly>PH-10?"↓ ":"")+livePx.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});x.font="bold 11px sans-serif";x.fillText(_lv,Math.min(PW+4,W-x.measureText(_lv).width-3),ay+4);
+ }
+ if(showCross&&cross&&cross.x<PW&&cross.y<PH){
+  x.strokeStyle="#787b86";x.setLineDash([5,5]);x.lineWidth=1;
+  x.beginPath();x.moveTo(cross.x,0);x.lineTo(cross.x,PH);x.stroke();
+  x.beginPath();x.moveTo(0,cross.y);x.lineTo(PW,cross.y);x.stroke();x.setLineDash([]);
+  var cp=view.pMin+(view.pMax-view.pMin)*(1-cross.y/PH);
+  x.fillStyle="#363a45";x.fillRect(PW+1,cross.y-10,R-3,20);
+  x.fillStyle="#fff";x.font="12px sans-serif";x.fillText(cp.toFixed(2),PW+6,cross.y+4);
+ }
+ var zi=document.getElementById("zoomInfo");
+ if(zi)zi.textContent="Hiển thị "+visibleCandles()+" nến";
+}
+function updateTrendBtn(){
+ var b=document.getElementById("drawTrend");
+ if(b){b.textContent=trendVisible?"Ẩn trendline":"Kẻ trendline";b.setAttribute("aria-pressed",trendVisible?"true":"false")}
+ xBtn.style.display=trendVisible?"block":"none";
+}
+function refreshPlan(){
+ plan=makePlan();fit();updateTrendBtn();prop.style.display="block";
+ var P=plan.parts;
+ prop.innerHTML="<b>Iris "+TFNAME[tf]+" · "+plan.verdict+" · điểm kèo "+plan.score+"/100 · đường "+plan.state+"</b>"
+  +" · Giá spot LIVE <b>"+plan.px.toFixed(2)+"</b>"
+  +" · Entry <b>"+plan.entry.toFixed(1)+"</b> / SL <b>"+plan.sl.toFixed(1)+"</b> / TP1 <b>"+plan.tp1.toFixed(1)+"</b> ("+plan.rr1.toFixed(2)+"R)"
+  +" / TP2 <b>"+plan.tp2.toFixed(1)+"</b> ("+plan.rr2.toFixed(2)+"R) / TP3 <b>"+plan.tp3.toFixed(1)+"</b> ("+plan.rr3.toFixed(2)+"R)"
+  +"<br>Điểm: khung quyết định "+P.bias+"/20 · hợp lưu "+P.conf+"/20 · trigger "+P.trigger+"/15 · SL/RR "+P.rr+"/20 · vị trí giá "+P.pos+"/10 · DXY/EMA89 "+P.gate+"/10 (chưa có feed, trung tính) · bối cảnh "+P.ctx+"/5"
+  +"<br>"+plan.action+" Điều kiện hủy: đóng nến "+TFNAME[tf]+" xuyên SL "+plan.sl.toFixed(1)+" hoặc master vỡ + giữ phía đối diện."
+  +"<br>"+plan.why+" "+candleInfo+" Zoom/pan ngay trên khung này, mọi nét neo (thời gian, giá). "
+  +(trendVisible?"Bấm Ẩn trendline hoặc × để ẩn.":"Trendline đang ẩn — bấm Kẻ trendline để hiện.");
+ draw();
+}
+function toggleTrend(){trendVisible=!trendVisible;refreshPlan()}
+function hideTrend(){trendVisible=false;updateTrendBtn();refreshPlan()}
+function setTf(v){tf=v;document.getElementById("trendTf").value=v;
+ document.querySelectorAll("[data-tf]").forEach(function(b){b.classList.toggle("active",b.dataset.tf===v)});
+ var lt=document.getElementById("legendTf");if(lt)lt.textContent=TFNAME[tf];
+ refreshPlan();legend(candles()[candles().length-1])}
+document.querySelectorAll("[data-tf]").forEach(function(b){b.onclick=function(){setTf(b.dataset.tf)}});
+document.querySelectorAll("[data-range]").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll("[data-range]").forEach(function(o){o.classList.toggle("active",o===b)});
+ var n=parseInt(b.dataset.range,10);fit(n||candles().length);draw()}});
+document.getElementById("trendTf").onchange=function(){setTf(this.value)};
+document.getElementById("drawTrend").onclick=toggleTrend;
+document.getElementById("drawTrend2").onclick=toggleTrend;
+xBtn.onclick=hideTrend;
+document.getElementById("irisX2").onclick=hideTrend;
+document.getElementById("emaBtn").onclick=function(){showEma=!showEma;this.classList.toggle("active",showEma);draw()};
+document.getElementById("crossBtn").onclick=function(){showCross=!showCross;this.classList.toggle("active",showCross);draw()};
+["zoomInBtn","zoomInBtn2"].forEach(function(id){document.getElementById(id).onclick=function(){zoomCenter(0.7)}});
+["zoomOutBtn","zoomOutBtn2"].forEach(function(id){document.getElementById(id).onclick=function(){zoomCenter(1.43)}});
+["zoomResetBtn","zoomResetBtn2"].forEach(function(id){document.getElementById(id).onclick=function(){fit();draw()}});
+cv.addEventListener("wheel",function(e){e.preventDefault();var r=cv.getBoundingClientRect();
+ zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?0.85:1.18)},{passive:false});
+cv.addEventListener("dblclick",function(e){var r=cv.getBoundingClientRect();
+ zoomAt(e.clientX-r.left,e.clientY-r.top,e.shiftKey?1.6:0.62)});
+cv.addEventListener("pointerdown",function(e){
+ pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(cv.setPointerCapture)try{cv.setPointerCapture(e.pointerId)}catch(err){}
+ var ids=Object.keys(pointers);
+ if(ids.length===2){var a=pointers[ids[0]],b=pointers[ids[1]];
+  pinch={d:Math.hypot(a.x-b.x,a.y-b.y),v:Object.assign({},view)};drag=null}
+ else{var r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  drag={x:e.clientX,y:e.clientY,v:Object.assign({},view),
+   axis:mx>plotW()?"y":(my>plotH()?"x":"pan")}}
+});
+cv.addEventListener("pointermove",function(e){
+ var r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+ if(pointers[e.pointerId])pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(pinch&&Object.keys(pointers).length===2){
+  var ids=Object.keys(pointers),a=pointers[ids[0]],b=pointers[ids[1]];
+  var d=Math.hypot(a.x-b.x,a.y-b.y);if(!d)return;
+  view=Object.assign({},pinch.v);
+  zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,pinch.d/d);return}
+ if(drag){
+  if(drag.axis==="y"){view=Object.assign({},drag.v);
+   zoomAt(plotW()/2,plotH()/2,Math.exp((e.clientY-drag.y)/160),"y");return}
+  if(drag.axis==="x"){view=Object.assign({},drag.v);
+   zoomAt(plotW()/2,plotH()/2,Math.exp((drag.x-e.clientX)/160),"x");return}
+  var dt=-(e.clientX-drag.x)/plotW()*(drag.v.t1-drag.v.t0);
+  var dp=(e.clientY-drag.y)/plotH()*(drag.v.pMax-drag.v.pMin);
+  view.t0=drag.v.t0+dt;view.t1=drag.v.t1+dt;view.pMin=drag.v.pMin+dp;view.pMax=drag.v.pMax+dp;
+  draw();return}
+ cross={x:mx,y:my};
+ var t=view.t0+(view.t1-view.t0)*mx/plotW(),cs=candles(),best=cs[cs.length-1];
+ for(var i=0;i<cs.length;i++){if(Math.abs(cs[i][0]-t)<Math.abs(best[0]-t))best=cs[i]}
+ legend(best);draw();
+});
+function endPointer(e){delete pointers[e.pointerId];
+ if(Object.keys(pointers).length<2)pinch=null;
+ if(!Object.keys(pointers).length)drag=null}
+cv.addEventListener("pointerup",endPointer);
+cv.addEventListener("pointercancel",endPointer);
+cv.addEventListener("pointerleave",function(){cross=null;draw()});
+window.addEventListener("resize",draw);
+function clock(){var el=document.getElementById("tvClock");if(!el)return;
+ var d=new Date(Date.now()+7*3600*1000);
+ el.textContent=("0"+d.getUTCHours()).slice(-2)+":"+("0"+d.getUTCMinutes()).slice(-2)+":"+("0"+d.getUTCSeconds()).slice(-2)+" "}
+clock();setInterval(clock,1000);
+function onLivePrice(v,atIso){
+ if(!isFinite(v)||v<1000||v>10000)return;
+ livePx=v;
+ try{liveAt=new Date(atIso||Date.now()).toLocaleTimeString("vi-VN",{hour12:false})}catch(e){liveAt=null}
+ if(liveOpen==null){liveOpen=v;liveHigh=v;liveLow=v}
+ liveHigh=Math.max(liveHigh,v);liveLow=Math.min(liveLow,v);
+ if(view&&(v>view.pMax||v<view.pMin)){
+  var span=view.pMax-view.pMin,pad=Math.max(6,span*0.08);
+  if(v>view.pMax)view.pMax=v+pad;
+  if(v<view.pMin)view.pMin=v-pad;
+ }
+ if(plan&&Math.abs(plan.px-v)>2){plan=makePlan()}
+ draw();
+}
+window.addEventListener("iris-live-price",function(e){if(e.detail)onLivePrice(e.detail.price,e.detail.at)});
+
+// v21+v23: nen live PAXG Binance 5m/15m/30m/1h/4h/D/W/M quy doi offset ve spot gold-api, refresh 60s
+var TFINT={"5":"5m","15":"15m","30":"30m","60":"1h","240":"4h","1440":"1d","10080":"1w","43200":"1M"};
+function fetchJson(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(u+" "+r.status);return r.json()})}
+function loadLiveCandles(){
+ return Promise.all([fetchJson("https://api.gold-api.com/price/XAU")].concat(Object.keys(TFINT).map(function(k){
+  return fetchJson("https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval="+TFINT[k]+"&limit=300")})))
+ .then(function(res){
+  var spot=parseFloat(res[0].price);if(!isFinite(spot))throw new Error("spot");
+  var keys=Object.keys(TFINT),raw={};
+  keys.forEach(function(k,i){raw[k]=res[i+1]});
+  var lastClose=parseFloat(raw["15"][raw["15"].length-1][4]);
+  var offset=spot-lastClose,offsetWarn="";
+  if(candleOffset!=null&&Math.abs(offset-candleOffset)>5){offsetWarn=" ⚠ Offset nhảy bất thường "+offset.toFixed(2)+" so với lần trước "+candleOffset.toFixed(2)+" (>5 giá) — giữ offset cũ để chart không giật.";offset=candleOffset}
+  candleOffset=offset;
+  keys.forEach(function(k){
+   var st=parseInt(k,10)*60;
+   DATA[k]=raw[k].map(function(c,i){return [i*st,parseFloat(c[1])+offset,parseFloat(c[2])+offset,parseFloat(c[3])+offset,parseFloat(c[4])+offset]});
+   ORIG[k]=raw[k].map(function(c){return Math.floor(c[0]/1000)});
+  });
+  candlesLive=true;
+  var now=new Date().toLocaleTimeString("vi-VN",{hour12:false});
+  candleInfo="";
+  var src=document.getElementById("candleSrc");if(src)src.textContent=candleInfo+" Đường vàng LIVE: spot gold-api.com mỗi 15 giây.";
+  var bn=document.getElementById("candleBanner");if(bn)bn.style.display="none";
+  if(livePx==null)onLivePrice(spot,new Date().toISOString());
+  refreshPlan();legend(candles()[candles().length-1]);
+  return {spot:spot,offset:offset};
+ }).catch(function(e){
+  candlesLive=false;
+  var bn=document.getElementById("candleBanner");
+  if(bn){bn.style.display="block";bn.textContent="⚠ NẾN LIVE LỖI, ĐANG XEM SNAPSHOT CŨ — không dùng snapshot để quyết định. Thử lại sau 60 giây."}
+  candleInfo="NẾN LIVE LỖI, ĐANG XEM SNAPSHOT CŨ.";
+  var src=document.getElementById("candleSrc");if(src)src.textContent=candleInfo;
+  draw();throw e;
+ });
+}
+refreshPlan();legend(candles()[candles().length-1]);
+loadLiveCandles().catch(function(){});setInterval(function(){loadLiveCandles().catch(function(){})},60000);
+if(window.__irisLive)onLivePrice(window.__irisLive.price,window.__irisLive.at);
+window.__irisChart={getView:function(){return Object.assign({},view)},
+ getPlan:function(){return plan},zoomIn:function(){zoomCenter(0.7)},
+ zoomOut:function(){zoomCenter(1.43)},reset:function(){fit();draw()},
+ anchorXY:function(){return plan?{x:X(plan.p1[0]),y:Y(plan.p1[1]),x2:X(plan.p2[0]),y2:Y(plan.p2[1])}:null},
+ visibleCandles:visibleCandles,getData:function(){return DATA},getCandleInfo:function(){return{info:candleInfo,offset:candleOffset,live:candlesLive}},loadLiveCandles:loadLiveCandles,setTf:setTf,getLive:function(){return{price:livePx,at:liveAt,open:liveOpen,high:liveHigh,low:liveLow}},liveY:function(){return livePx==null?null:Y(livePx)},setLiveForTest:onLivePrice,isTrendVisible:function(){return trendVisible},toggleTrend:toggleTrend,hideTrend:hideTrend};
+})();
+</script></body></html>
