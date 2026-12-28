@@ -4,7 +4,7 @@
    vì khác scope (/xauusd-desk/ vs /Online-3D-office/). */
 'use strict';
 
-var CACHE = 'iris-xauusd-v24-push';
+var CACHE = 'iris-xauusd-v25-trendfix';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (event) {

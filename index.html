@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IRIS TERMINAL v23 — XAUUSD Trendline Desk</title>
+<title>IRIS TERMINAL v25 — XAUUSD Trendline Desk</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -144,7 +144,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section class="panel tvPanel" id="liveChart" aria-label="Chart XAUUSD">
 <div class="tvHead"><div><div class="eyebrow">Chart XAUUSD · form TradingView · một khung duy nhất</div><h2>XAUUSD — Iris kẻ trendline neo thẳng tại đây</h2></div>
 <div class="tfBtns"><button type="button" id="pinBtn" class="active" aria-pressed="true">📌 Chart đang ghim</button></div></div>
-<div class="trendBar"><label>Khung Iris kẻ: <select id="trendTf"><option value="5">5m</option><option value="15" selected>15m</option><option value="30">30m</option><option value="60">1h</option><option value="240">4h</option><option value="1440">D</option><option value="10080">W</option><option value="43200">M</option></select></label><span>v23 tự kẻ từ swing thật theo rulebook (master + đường phụ + băng + giao điểm + zigzag 2 nhánh + hộp SL/TP + điểm kèo 0–100). Mặc định ẩn trendline khi mở chart — bấm “Kẻ trendline” mới hiện. Neo (thời gian, giá) — zoom/pan không dịch khỏi nến. Fibonacci chỉ hiện ở W/M.</span></div>
+<div class="trendBar"><label>Khung Iris kẻ: <select id="trendTf"><option value="5">5m</option><option value="15" selected>15m</option><option value="30">30m</option><option value="60">1h</option><option value="240">4h</option><option value="1440">D</option><option value="10080">W</option><option value="43200">M</option></select></label><span>v25 tự kẻ từ swing thật (master neo swing nổi bật, TP chỉ vẽ khi ≥2R, nhãn chống chồng, nến neo lại spot mỗi lần tải) theo rulebook (master + đường phụ + băng + giao điểm + zigzag 2 nhánh + hộp SL/TP + điểm kèo 0–100). Mặc định ẩn trendline khi mở chart — bấm “Kẻ trendline” mới hiện. Neo (thời gian, giá) — zoom/pan không dịch khỏi nến. Fibonacci chỉ hiện ở W/M.</span></div>
 <div id="candleBanner" role="alert" style="display:block;background:#713f12;border-color:#f5c542">Đang tải nến live PAXG Binance quy đổi về spot gold-api.com…</div><div id="irisProposal" role="status"></div>
 <div class="tvForm">
   <div class="tvTop" role="toolbar" aria-label="Thanh công cụ chart">
@@ -534,8 +534,12 @@ function swingsR(cs,hi,r){
  var out=[];
  for(var i=r;i<cs.length-r;i++){var v=cs[i][hi?2:3],ok=true,prom=1e18;
   for(var j=-r;j<=r;j++){if(!j)continue;var w=cs[i+j][hi?2:3];
-   if(hi?(w>=v):(w<=v))ok=false;
-   prom=Math.min(prom,hi?v-w:w-v);}
+   if(hi?(w>=v):(w<=v))ok=false;}
+  // v25: do noi bat do tren cua so rong +-15 nen, khong phai chi vai nen ke ben
+  var ext=hi?1e18:-1e18;
+  for(var j2=Math.max(0,i-15);j2<=Math.min(cs.length-1,i+15);j2++){var w2=cs[j2][hi?2:3];
+   ext=hi?Math.min(ext,w2):Math.max(ext,w2);}
+  prom=hi?v-ext:ext-v;
   if(ok)out.push({t:cs[i][0],p:v,i:i,prom:prom,hi:hi});}
  return out;
 }
@@ -543,7 +547,8 @@ function lineAt(L,t){return L.a.p+(L.b.p-L.a.p)*(t-L.a.t)/(L.b.t-L.a.t)}
 function bestLine(sw,cs,px,a,nowT,stp){
  var best=null;
  for(var i=0;i<sw.length;i++)for(var j=i+1;j<sw.length;j++){
-  var A=sw[i],B=sw[j];if(B.i-A.i<4)continue;
+  var A=sw[i],B=sw[j];if(B.i-A.i<8)continue;
+  if(A.prom+B.prom<1.1*a)continue; // neo phai la swing noi bat, khong ke qua dinh/day nho trong range
   var slope=(B.p-A.p)/(B.i-A.i); // gia moi nen
   if(Math.abs(slope)>a*0.45)continue;
   var L={a:A,b:B,hi:A.hi,slope:slope};
@@ -556,8 +561,11 @@ function bestLine(sw,cs,px,a,nowT,stp){
   for(var k=B.i;k<cs.length;k++){var lv=lineAt(L,cs[k][0]);
    if(A.hi&&cs[k][4]>lv+0.5*a)viol++;
    if(!A.hi&&cs[k][4]<lv-0.5*a)viol++;}
+  if(viol>4)continue; // duong bi than nen xuyen nhieu lan la duong chet, khong lam master
   var recency=1-Math.min(1,(cs.length-1-B.i)/120);
-  var score=touches*10+Math.min(12,(A.prom+B.prom)/a*3)+recency*8-Math.abs(atNow-px)/a*1.2-viol*6-Math.abs(slope)/a*4;
+  var span=Math.min(10,(B.i-A.i)/8);
+  var sideOk=A.hi?(px<=atNow+0.6*a?6:-8):(px>=atNow-0.6*a?6:-8); // khang cu nam tren gia, ho tro nam duoi gia
+  var score=touches*8+Math.min(18,(A.prom+B.prom)/a*5)+recency*6+span+sideOk-Math.abs(atNow-px)/a*1.6-viol*12-Math.abs(slope)/a*3;
   if(!best||score>best.score){L.score=score;L.touches=touches;L.atNow=atNow;L.viol=viol;best=L;}
  }
  return best;
@@ -627,7 +635,7 @@ function makePlan(){
  var atZone=distEntry<=0.6*a, nearZone=distEntry<=1.6*a;
  if(atZone)entry=px; // dang tai vung: entry zone = gia hien tai
  var buf=Math.max(cfg.slMin*0.35,0.35*a);
- var sl,tp1,tp2,tp3;
+ var sl,tp1,tp2,tp3,tpValid=true;
  if(dir==="SELL"){
   sl=Math.max(entry,(band&&Math.abs(band.mid-entry)<=1.2*a)?band.hi:entry,master?lineAt(master,entryT):entry)+buf;
   if(sl-entry<cfg.slMin)sl=entry+cfg.slMin;
@@ -656,9 +664,15 @@ function makePlan(){
    cands=cands.filter(function(v){return v>entry+0.3*a}).sort(function(x,y){return x-y});
   }
   var uniq=[];cands.forEach(function(v){if(!uniq.length||Math.abs(v-uniq[uniq.length-1])>0.4*a)uniq.push(v)});
-  if(uniq.length)tp1=uniq[0];
-  if(uniq.length>1)tp2=uniq[1];else tp2=tp1+(dir==="SELL"?-1:1)*Math.max(1.2*a,Math.abs(entry-sl));
-  if(uniq.length>2)tp3=uniq[2];else tp3=tp2+(dir==="SELL"?-1:1)*Math.max(1.8*a,1.5*Math.abs(entry-sl));
+  // v25: TP1 la bang dau tien tra du >=2R; bang gan tra it hon 2R khong duoc ve thanh TP xanh
+  var risk0=Math.abs(entry-sl)||a,sgn=dir==="SELL"?-1:1;
+  var good=uniq.filter(function(v){return Math.abs(v-entry)>=2*risk0});
+  if(good.length){tp1=good[0];tpValid=true;
+   var rest=uniq.filter(function(v){return sgn>0?v>tp1+0.4*a:v<tp1-0.4*a});
+   tp2=rest.length?rest[0]:tp1+sgn*Math.max(1.2*a,risk0);
+   var rest2=rest.filter(function(v){return sgn>0?v>tp2+0.4*a:v<tp2-0.4*a});
+   tp3=rest2.length?rest2[0]:tp2+sgn*Math.max(1.8*a,1.5*risk0);
+  }else{tpValid=false;tp1=entry+sgn*2*risk0;tp2=entry+sgn*3*risk0;tp3=entry+sgn*4*risk0;}
  }
  var risk=Math.abs(entry-sl)||a;
  var rr1=Math.abs(tp1-entry)/risk,rr2=Math.abs(tp2-entry)/risk,rr3=Math.abs(tp3-entry)/risk;
@@ -701,8 +715,10 @@ function makePlan(){
  else if(score>=45){verdict="WAIT";action="45–59: WAIT, ghi plan chờ, không mở demo.";}
  else{verdict="BỎ";action="Dưới 45: bỏ kèo.";}
  if(!atZone&&!nearZone&&verdict.indexOf("DEMO")>=0){verdict="CHỜ "+dir;action="Giá chưa về vùng entry — không đuổi, chờ chạm vùng.";}
+ if(dir!=="WAIT"&&!tpValid){verdict="WAIT";action="Băng đối diện gần nhất trả dưới 2R — không vẽ TP xanh ngắn, WAIT chờ entry gần băng hơn hoặc SL ngắn hơn.";}
+ if(!candlesLive){verdict="WAIT";action="Nến live chưa tải được (đang snapshot cũ) — không kẻ plan từ snapshot, chờ feed live.";}
  var holdT=entryT+stp*cfg.hold;
- var breakPx=dir==="SELL"?entry+Math.abs(tp1-entry)*0.7:entry-Math.abs(tp1-entry)*0.7;
+ var breakPx=sl; // vo = cham SL/invalidation, khong ve diem huy xa hon SL
  var fib=null;
  if(tf==="10080"||tf==="43200"){
   var hh=Math.max.apply(null,cs.map(function(c){return c[2]})),ll=Math.min.apply(null,cs.map(function(c){return c[3]}));
@@ -718,7 +734,7 @@ function makePlan(){
   +"SL ngoài "+(dir==="SELL"?"băng/trendline trên":"băng/trendline dưới")+", TP bậc thang tại băng đối diện/kế tiếp. ATR "+TFNAME[tf]+" "+a.toFixed(1)+".";
  return {p1:master?[master.a.t,master.a.p]:[nowT,px],p2:master?[master.b.t,master.b.p]:[nowT,px],
   master:master,secondary:secondary,bandUp:bandUp,bandDn:bandDn,band:band,oppBand:oppBand,
-  crossT:crossT,crossP:crossP,dir:dir,state:state,verdict:verdict,action:action,
+  crossT:crossT,crossP:crossP,dir:dir,state:state,verdict:verdict,action:action,tpValid:tpValid,feedLive:candlesLive,
   entry:entry,entryT:entryT,sl:sl,tp:tp1,tp1:tp1,tp2:tp2,tp3:tp3,rr1:rr1,rr2:rr2,rr3:rr3,risk:risk,
   score:score,parts:{bias:sBias,conf:sConf,trigger:trigger,rr:sRR,pos:sPos,gate:sGate,ctx:sCtx},
   px:px,atr:a,nowT:nowT,retest:entry,retestT:entryT,holdT:holdT,holdPx:tp1,breakT:holdT,breakPx:breakPx,
@@ -728,10 +744,10 @@ function makePlan(){
 function fit(n){
  var cs=candles(),defN={"1440":60,"10080":26,"43200":18}[tf]||110,vis=n?cs.slice(-n):cs.slice(-defN);
  var hi=Math.max.apply(null,vis.map(function(c){return c[2]})),lo=Math.min.apply(null,vis.map(function(c){return c[3]}));
- if(plan&&trendVisible){hi=Math.max(hi,plan.holdPx,plan.zoneTop,plan.sl,plan.tp3,plan.breakPx);lo=Math.min(lo,plan.breakPx,plan.zoneBot,plan.sl,plan.tp3)}
+ if(plan&&trendVisible&&plan.feedLive){hi=Math.max(hi,plan.entry,plan.sl,plan.tpValid?plan.tp1:plan.entry);lo=Math.min(lo,plan.entry,plan.sl,plan.tpValid?plan.tp1:plan.entry)}
  if(livePx!=null){hi=Math.max(hi,livePx);lo=Math.min(lo,livePx)}
  var pad=(hi-lo)*0.08||1;
- view={t0:vis[0][0],t1:vis[vis.length-1][0]+step()*52,pMin:lo-pad,pMax:hi+pad};
+ view={t0:vis[0][0],t1:vis[vis.length-1][0]+step()*30,pMin:lo-pad,pMax:hi+pad};
 }
 function plotW(){return Math.max(50,cv.clientWidth-R)}
 function plotH(){return Math.max(50,cv.clientHeight-B)}
@@ -791,17 +807,31 @@ x.fillStyle="#9aa4b2";x.font="11px sans-serif";var _pl=p.toLocaleString("en-US",
  x.strokeStyle="#787b86";x.setLineDash([4,4]);x.beginPath();x.moveTo(0,Y(last[4]));x.lineTo(PW,Y(last[4]));x.stroke();x.setLineDash([]);
  x.fillStyle=last[4]>=last[1]?"#26a69a":"#ef5350";x.fillRect(PW+1,Y(last[4])-10,R-3,20);
  x.fillStyle="#fff";x.font="bold 11px sans-serif";var _ll=last[4].toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});x.fillText(_ll,Math.min(PW+5,W-x.measureText(_ll).width-3),Y(last[4])+4);
- if(plan&&trendVisible){
+ if(plan&&trendVisible&&!plan.feedLive){
+  x.font="bold 15px sans-serif";x.fillStyle="#f5c542";
+  var _m="⚠ NẾN SNAPSHOT CŨ — KHÔNG KẺ TRENDLINE, CHỜ FEED LIVE";
+  x.fillStyle="rgba(5,8,13,.88)";x.fillRect(10,10,x.measureText(_m).width+16,26);
+  x.fillStyle="#f5c542";x.fillText(_m,18,28);
+ }
+ if(plan&&trendVisible&&plan.feedLive){
+  var _used=[]; // nhan chong nhau: ghi rect da dung, day nhan moi xuong/len
+  function lab(text,lx,ly,color,bold){
+   x.font=(bold?"bold ":"")+"12px sans-serif";var w=x.measureText(text).width;
+   var offs=[0,-19,19,-38,38,-57,57];
+   for(var oi=0;oi<offs.length;oi++){var yy=ly+offs[oi];if(yy<16||yy>PH-6)continue;
+    var hit=_used.some(function(u){return lx<u.x+u.w+4&&lx+w+4>u.x&&yy-13<u.y+4&&yy+4>u.y-13});
+    if(!hit){_used.push({x:lx,y:yy,w:w});
+     x.fillStyle="rgba(5,8,13,.82)";x.fillRect(lx-4,yy-14,w+8,18);
+     x.fillStyle=color;x.fillText(text,lx,yy);return yy}}
+   return ly}
   function hline(v,color,label){x.strokeStyle=color;x.lineWidth=1.6;x.setLineDash([7,5]);
    x.beginPath();x.moveTo(0,Y(v));x.lineTo(PW,Y(v));x.stroke();x.setLineDash([]);
-   x.font="bold 12px sans-serif";var w=x.measureText(label).width;
-   x.fillStyle="rgba(5,8,13,.82)";x.fillRect(8,Y(v)-21,w+10,18);x.fillStyle=color;x.fillText(label,13,Y(v)-8);
+   lab(label,13,Y(v)-8,color,true);
    x.fillStyle=color;x.fillRect(PW+1,Y(v)-10,R-3,20);x.fillStyle="#0b0e14";x.fillText(v.toFixed(1),PW+6,Y(v)+4)}
   function bandRect(b,color,label){if(!b)return;
    x.fillStyle=color+"2b";x.fillRect(0,Y(b.hi),PW,Y(b.lo)-Y(b.hi));
    x.strokeStyle=color;x.lineWidth=1.2;x.strokeRect(0,Y(b.hi),PW,Y(b.lo)-Y(b.hi));
-   x.font="bold 12px sans-serif";x.fillStyle=color;
-   x.fillText(label+" "+b.lo.toFixed(1)+"–"+b.hi.toFixed(1),10,Y(b.hi)-6)}
+   lab(label+" "+b.lo.toFixed(1)+"–"+b.hi.toFixed(1),10,Y(b.hi)-6,color,true)}
   bandRect(plan.bandUp,"#fb7185","BĂNG KHÁNG CỰ");
   bandRect(plan.bandDn,"#34d399","BĂNG HỖ TRỢ");
   // Fibonacci chi W/M (luat Long)
@@ -815,47 +845,41 @@ x.fillStyle="#9aa4b2";x.font="11px sans-serif";var _pl=p.toLocaleString("en-US",
    x.strokeStyle="rgba(45,212,191,.75)";x.lineWidth=1.6;x.setLineDash([6,5]);x.beginPath();
    x.moveTo(X(sL.a.t),Y(sL.a.p));x.lineTo(X(plan.holdT),Y(lineAt(sL,plan.holdT)));x.stroke();x.setLineDash([]);
    [sL.a,sL.b].forEach(function(pt){x.fillStyle="#2dd4bf";x.beginPath();x.arc(X(pt.t),Y(pt.p),3.5,0,7);x.fill()});
-   x.font="bold 11px sans-serif";x.fillStyle="#2dd4bf";x.fillText("đường phụ",Math.max(8,X(sL.b.t)+8),Y(sL.b.p)-8)}
+   lab("đường phụ",Math.max(8,X(sL.b.t)+8),Y(sL.b.p)-8,"#2dd4bf",true)}
   // master keo dai toi tuong lai + diem neo kiem chung
   if(plan.master){var mL=plan.master;
    x.strokeStyle="#f5c542";x.lineWidth=2.6;x.beginPath();
    x.moveTo(X(mL.a.t),Y(mL.a.p));x.lineTo(X(plan.holdT),Y(lineAt(mL,plan.holdT)));x.stroke();
    [mL.a,mL.b].forEach(function(pt){x.fillStyle="#f5c542";x.beginPath();x.arc(X(pt.t),Y(pt.p),5,0,7);x.fill();
     x.strokeStyle="#131722";x.lineWidth=1.5;x.stroke();
-    x.font="bold 11px sans-serif";x.fillStyle="#f5c542";x.fillText(pt.p.toFixed(1),X(pt.t)+8,Y(pt.p)-8)});
-   x.font="bold 13px sans-serif";x.fillStyle="#f5c542";
-   x.fillText("MASTER "+TFNAME[tf]+" · "+plan.state+" · "+mL.touches+" chạm",Math.max(8,Math.min(PW-260,X(mL.a.t))),Math.max(16,Y(mL.a.p)-12))}
+    lab(pt.p.toFixed(1),X(pt.t)+8,Y(pt.p)-8,"#f5c542",true)});
+   lab("MASTER "+TFNAME[tf]+" · "+plan.state+" · "+mL.touches+" chạm",Math.max(8,Math.min(PW-280,(X(mL.a.t)+X(mL.b.t))/2-90)),Math.max(16,(Y(mL.a.p)+Y(mL.b.p))/2-14),"#f5c542",true)}
   // giao diem cheo x bang
   if(plan.crossT!=null&&plan.crossP!=null){
    x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.arc(X(plan.crossT),Y(plan.crossP),8,0,7);x.stroke();
    x.fillStyle="#fff";x.beginPath();x.arc(X(plan.crossT),Y(plan.crossP),3,0,7);x.fill();
-   x.font="bold 12px sans-serif";x.fillText("GIAO ĐIỂM "+plan.crossP.toFixed(1),Math.min(PW-170,X(plan.crossT)+12),Y(plan.crossP)-12)}
+   lab("GIAO ĐIỂM "+plan.crossP.toFixed(1),Math.min(PW-180,X(plan.crossT)+12),Y(plan.crossP)-12,"#fff",true)}
   // hop do SL / xanh TP tu entryT
   var bx1=X(plan.entryT),bx2=X(plan.holdT);
   x.fillStyle="rgba(239,83,80,.20)";x.fillRect(bx1,Y(Math.max(plan.entry,plan.sl)),bx2-bx1,Math.abs(Y(plan.sl)-Y(plan.entry)));
-  x.fillStyle="rgba(38,166,154,.20)";x.fillRect(bx1,Y(Math.max(plan.entry,plan.tp1)),bx2-bx1,Math.abs(Y(plan.tp1)-Y(plan.entry)));
-  x.font="bold 12px sans-serif";x.fillStyle="#ef5350";
-  x.fillText("SL "+plan.sl.toFixed(1)+" · rủi ro "+plan.risk.toFixed(1),bx1+6,Y(plan.sl)+(plan.sl>plan.entry?-6:16));
-  x.fillStyle="#26a69a";
-  x.fillText("TP1 "+plan.tp1.toFixed(1)+" · RR "+plan.rr1.toFixed(2)+"R",bx1+6,Y(plan.tp1)+(plan.tp1>plan.entry?16:-6));
+  if(plan.tpValid){x.fillStyle="rgba(38,166,154,.20)";x.fillRect(bx1,Y(Math.max(plan.entry,plan.tp1)),bx2-bx1,Math.abs(Y(plan.tp1)-Y(plan.entry)))}
   // zigzag 2 nhanh: gia hien tai -> cham entry (dao chieu) -> TP ; nhanh vo -> SL phia doi dien
   x.strokeStyle="#e5edf7";x.lineWidth=2.8;x.setLineDash([6,4]);x.beginPath();
   x.moveTo(X(plan.nowT),Y(plan.px));x.lineTo(X(plan.entryT),Y(plan.entry));x.stroke();x.setLineDash([]);
-  x.strokeStyle="#22c55e";x.lineWidth=2.8;x.beginPath();
-  x.moveTo(X(plan.entryT),Y(plan.entry));x.lineTo(X(plan.holdT),Y(plan.tp1));x.stroke();
+  if(plan.tpValid){x.strokeStyle="#22c55e";x.lineWidth=2.8;x.beginPath();
+  x.moveTo(X(plan.entryT),Y(plan.entry));x.lineTo(X(plan.holdT),Y(plan.tp1));x.stroke()}
   x.strokeStyle="#ef5350";x.beginPath();
   x.moveTo(X(plan.entryT),Y(plan.entry));x.lineTo(X(plan.holdT),Y(plan.breakPx));x.stroke();
   x.fillStyle="#fff";x.beginPath();x.arc(X(plan.nowT),Y(plan.px),5,0,7);x.fill();
   x.fillStyle="#38bdf8";x.beginPath();x.arc(X(plan.entryT),Y(plan.entry),5.5,0,7);x.fill();
-  x.font="bold 12px sans-serif";x.fillStyle="#38bdf8";
-  x.fillText("CHẠM → ĐẢO CHIỀU "+plan.entry.toFixed(1),Math.min(PW-230,X(plan.entryT)+8),Y(plan.entry)-10);
-  x.fillStyle="#22c55e";x.fillText("GIỮ → TP1 "+plan.tp1.toFixed(1),Math.min(PW-190,X(plan.holdT)-160),Y(plan.tp1)-10);
-  x.fillStyle="#ef5350";x.fillText("VỠ → HỦY "+plan.breakPx.toFixed(1),Math.min(PW-190,X(plan.holdT)-160),Y(plan.breakPx)+18);
+  lab("CHẠM → ĐẢO CHIỀU "+plan.entry.toFixed(1),Math.min(PW-240,X(plan.entryT)+8),Y(plan.entry)-10,"#38bdf8",true);
+  lab("VỠ → HỦY "+plan.breakPx.toFixed(1),Math.min(PW-200,X(plan.holdT)-170),Y(plan.breakPx)+(plan.sl>plan.entry?-10:20),"#ef5350",true);
+  if(!plan.tpValid)lab("TP chưa đủ 2R — WAIT",Math.min(PW-220,bx1+8),Y(plan.tp1),"#9aa4b2",true);
   hline(plan.entry,"#38bdf8","ENTRY "+plan.dir+" "+plan.entry.toFixed(1));
-  hline(plan.tp1,"#34d399","TP1 "+plan.tp1.toFixed(1)+" · "+plan.rr1.toFixed(2)+"R");
+  if(plan.tpValid){hline(plan.tp1,"#34d399","TP1 "+plan.tp1.toFixed(1)+" · "+plan.rr1.toFixed(2)+"R");
   hline(plan.tp2,"#34d399","TP2 "+plan.tp2.toFixed(1)+" · "+plan.rr2.toFixed(2)+"R");
-  hline(plan.tp3,"#34d399","TP3 "+plan.tp3.toFixed(1)+" · "+plan.rr3.toFixed(2)+"R");
-  hline(plan.sl,"#fb7185","SL "+plan.sl.toFixed(1));
+  hline(plan.tp3,"#34d399","TP3 "+plan.tp3.toFixed(1)+" · "+plan.rr3.toFixed(2)+"R")}
+  hline(plan.sl,"#fb7185","SL "+plan.sl.toFixed(1)+" · rủi ro "+plan.risk.toFixed(1));
  }
  if(livePx!=null&&view){
   // v19: duong gia live neo dung truc gia Y(livePx) — zoom/pan chi doi view, khong doi gia
@@ -990,6 +1014,9 @@ function onLivePrice(v,atIso){
   if(v<view.pMin)view.pMin=v-pad;
  }
  if(plan&&Math.abs(plan.px-v)>2){plan=makePlan()}
+ var _lc=candles()[candles().length-1][4];
+ if(candlesLive&&Math.abs(v-_lc)>6&&Date.now()-(window.__irisResync||0)>20000){
+  window.__irisResync=Date.now();loadLiveCandles().catch(function(){})}
  draw();
 }
 window.addEventListener("iris-live-price",function(e){if(e.detail)onLivePrice(e.detail.price,e.detail.at)});
@@ -998,16 +1025,17 @@ window.addEventListener("iris-live-price",function(e){if(e.detail)onLivePrice(e.
 var TFINT={"5":"5m","15":"15m","30":"30m","60":"1h","240":"4h","1440":"1d","10080":"1w","43200":"1M"};
 function fetchJson(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(u+" "+r.status);return r.json()})}
 function loadLiveCandles(){
- return Promise.all([fetchJson("https://api.gold-api.com/price/XAU")].concat(Object.keys(TFINT).map(function(k){
-  return fetchJson("https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval="+TFINT[k]+"&limit=300")})))
+ function klines(k){var q="/api/v3/klines?symbol=PAXGUSDT&interval="+TFINT[k]+"&limit=300";
+  return fetchJson("https://data-api.binance.vision"+q).catch(function(){return fetchJson("https://api.binance.com"+q)})}
+ return Promise.all([fetchJson("https://api.gold-api.com/price/XAU")].concat(Object.keys(TFINT).map(klines)))
  .then(function(res){
   var spot=parseFloat(res[0].price);if(!isFinite(spot))throw new Error("spot");
   var keys=Object.keys(TFINT),raw={};
   keys.forEach(function(k,i){raw[k]=res[i+1]});
   var lastClose=parseFloat(raw["15"][raw["15"].length-1][4]);
-  var offset=spot-lastClose,offsetWarn="";
-  if(candleOffset!=null&&Math.abs(offset-candleOffset)>5){offsetWarn=" ⚠ Offset nhảy bất thường "+offset.toFixed(2)+" so với lần trước "+candleOffset.toFixed(2)+" (>5 giá) — giữ offset cũ để chart không giật.";offset=candleOffset}
+  var offset=spot-lastClose; // v25: luon neo lai nen cuoi = spot moi lan tai; giu offset cu lam nen lech gia live
   candleOffset=offset;
+  var offsetWarn=Math.abs(offset)>25?(" ⚠ PAXG lệch spot "+offset.toFixed(1)+" giá — nến chỉ tham khảo cấu trúc, giá quyết định là spot live."):"";
   keys.forEach(function(k){
    var st=parseInt(k,10)*60;
    DATA[k]=raw[k].map(function(c,i){return [i*st,parseFloat(c[1])+offset,parseFloat(c[2])+offset,parseFloat(c[3])+offset,parseFloat(c[4])+offset]});
@@ -1015,7 +1043,7 @@ function loadLiveCandles(){
   });
   candlesLive=true;
   var now=new Date().toLocaleTimeString("vi-VN",{hour12:false});
-  candleInfo="";
+  candleInfo="Nến PAXG Binance neo spot (offset "+offset.toFixed(1)+") lúc "+now+"."+offsetWarn;
   var src=document.getElementById("candleSrc");if(src)src.textContent=candleInfo+" Đường vàng LIVE: spot gold-api.com mỗi 15 giây.";
   var bn=document.getElementById("candleBanner");if(bn)bn.style.display="none";
   if(livePx==null)onLivePrice(spot,new Date().toISOString());
