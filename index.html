@@ -1,54 +1,161 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IRIS v26 — XAUUSD Chart</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
-<style>*{box-sizing:border-box}body{margin:0;background:#07090d;color:#e5e7eb;font-family:system-ui}header{display:flex;gap:10px;align-items:center;padding:10px 12px;flex-wrap:wrap}b{font-size:18px}#px{font-size:22px;font-weight:800;color:#f5c542}.tf button,#draw,#irisPushBtn{background:#101722;color:#e5e7eb;border:1px solid #334155;border-radius:999px;padding:7px 11px;font-weight:700;cursor:pointer}.tf button.on{background:#f5c542;color:#171106}#draw{border-color:#f5c542;color:#f5c542}#irisPushBtn{margin-left:auto;color:#f5c542;border-color:#f5c54266}#irisPushBtn.on{background:#f5c542;color:#171106}#plan{padding:0 12px 8px;font-size:15px}#plan b{font-size:15px}canvas{display:block;width:100vw;height:calc(100dvh - 118px);touch-action:none}#src{padding:4px 12px;font-size:11px;color:#94a3b8}</style></head><body>
-<header><b>XAUUSD</b><span id="px">—</span><span class="tf" id="tfs"></span><button id="draw">Kẻ trendline</button><button id="irisPushBtn">🔔 Bật thông báo Iris</button></header>
-<div id="plan">Đang tải nến live…</div><canvas id="cv"></canvas><div id="src"></div>
+<title>IRIS v27 — XAUUSD Chart</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
+<style>*{box-sizing:border-box}body{margin:0;background:#07090d;color:#e5e7eb;font-family:system-ui}header{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}b{font-size:18px}#px{font-size:22px;font-weight:800;color:#f5c542}button{background:#101722;color:#e5e7eb;border:1px solid #334155;border-radius:999px;padding:7px 11px;font-weight:700;cursor:pointer}.tf button.on{background:#f5c542;color:#171106}#draw{border-color:#f5c542;color:#f5c542}.zoom button{padding:7px 13px;font-size:16px;line-height:1}#irisPushBtn{margin-left:auto;color:#f5c542;border-color:#f5c54266}#irisPushBtn.on{background:#f5c542;color:#171106}#plan{padding:0 12px 8px;font-size:15px;line-height:1.35}#plan b{font-size:15px}canvas{display:block;width:100vw;height:52dvh;min-height:300px;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#hint{padding:2px 12px;font-size:11px;color:#64748b}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:8px 12px}.card{background:#0d1420;border:1px solid #1e293b;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.45;cursor:pointer}.card.on{border-color:#f5c542}.card h3{margin:0 0 3px;font-size:14px}.sell{color:#f87171}.buy{color:#4ade80}.wait{color:#f5c542}.card .dim{color:#94a3b8}#src{padding:4px 12px 12px;font-size:11px;color:#94a3b8}</style></head><body>
+<header><b>XAUUSD</b><span id="px">—</span><span class="tf" id="tfs"></span><button id="draw">Kẻ trendline</button><span class="zoom"><button id="zin" title="Phóng to">＋</button> <button id="zout" title="Thu nhỏ">－</button> <button id="zreset" title="Về mặc định" style="font-size:13px">⟲</button></span><button id="irisPushBtn">🔔 Bật thông báo Iris</button></header>
+<div id="plan">Đang tải nến live…</div><canvas id="cv"></canvas>
+<div id="hint">Lăn chuột / chụm 2 ngón: phóng to–thu nhỏ · Kéo: xem nến cũ/mới · Nhấn đúp: reset · Bấm thẻ khung bên dưới để xem chart khung đó</div>
+<div id="cards"></div><div id="src"></div>
 <script>
-var TFS=[["5m","5m"],["15m","15m"],["30m","30m"],["1h","1h"],["4h","4h"],["D","1d"],["W","1w"],["M","1M"]],tf="15m",show=false,CS=[],spot=null,offset=0,plan=null,view=null;
+var TFS=[["5m","5m"],["15m","15m"],["30m","30m"],["1h","1h"],["4h","4h"],["D","1d"],["W","1w"],["M","1M"]];
+var CARD_TFS=TFS.slice(0,7); /* nhận định 5m..W theo Long chốt */
+var qs=new URLSearchParams(location.search);
+var tf=qs.get("tf")||"15m",show=qs.has("draw"),spot=null,offset=0,DATA={},PLANS={};
+/* view: n = số nến hiện, end = chỉ số nến cuối vùng xem (neo theo chỉ số nến, trendline neo index/giá nên zoom/pan không dịch) */
+var view={n:110,end:null};
 var $=id=>document.getElementById(id),cv=$("cv"),x=cv.getContext("2d");
-TFS.forEach(t=>{var b=document.createElement("button");b.textContent=t[0];b.dataset.tf=t[1];if(t[1]==tf)b.className="on";b.onclick=()=>{tf=t[1];document.querySelectorAll(".tf button").forEach(e=>e.classList.toggle("on",e.dataset.tf==tf));load()};$("tfs").appendChild(b)});
+function CS(){return DATA[tf]||[]}
+function plan(){return PLANS[tf]}
+TFS.forEach(t=>{var b=document.createElement("button");b.textContent=t[0];b.dataset.tf=t[1];if(t[1]==tf)b.className="on";b.onclick=()=>setTf(t[1],false);$("tfs").appendChild(b)});
+function setTf(v,drawIt){tf=v;view={n:110,end:null};if(drawIt)show=true;$("draw").textContent=show?"Ẩn trendline":"Kẻ trendline";
+ document.querySelectorAll(".tf button").forEach(e=>e.classList.toggle("on",e.dataset.tf==tf));
+ document.querySelectorAll(".card").forEach(e=>e.classList.toggle("on",e.dataset.tf==tf));
+ renderPlan();draw()}
 $("draw").onclick=()=>{show=!show;$("draw").textContent=show?"Ẩn trendline":"Kẻ trendline";draw()};
+if(show)$("draw").textContent="Ẩn trendline";
 function fj(u){return fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()})}
-function load(){var q="/api/v3/klines?symbol=PAXGUSDT&interval="+tf+"&limit=220";
- Promise.all([fj("https://api.gold-api.com/price/XAU"),fj("https://data-api.binance.vision"+q).catch(()=>fj("https://api.binance.com"+q))]).then(a=>{
-  spot=+a[0].price;var raw=a[1].map(k=>[k[0]/1000,+k[1],+k[2],+k[3],+k[4]]);offset=spot-raw[raw.length-1][4];
-  CS=raw.map(c=>[c[0],c[1]+offset,c[2]+offset,c[3]+offset,c[4]+offset]);CS[CS.length-1][4]=spot;
-  $("px").textContent=spot.toFixed(2);$("src").textContent="Nến PAXG Binance neo spot gold-api (offset "+offset.toFixed(1)+") · "+new Date().toLocaleTimeString("vi-VN")+" · demo, chưa vào lệnh";
-  plan=makePlan();view=null;renderPlan();draw();
+function klines(iv){var q="/api/v3/klines?symbol=PAXGUSDT&interval="+iv+"&limit=260";
+ return fj("https://data-api.binance.vision"+q).catch(()=>fj("https://api.binance.com"+q))}
+function load(){Promise.all([fj("https://api.gold-api.com/price/XAU")].concat(TFS.map(t=>klines(t[1]).catch(()=>null)))).then(a=>{
+  spot=+a[0].price;
+  TFS.forEach((t,k)=>{var raw0=a[k+1];if(!raw0)return;
+   var raw=raw0.map(c=>[c[0]/1000,+c[1],+c[2],+c[3],+c[4]]);
+   var off=spot-raw[raw.length-1][4];if(t[1]==tf)offset=off;
+   var cs=raw.map(c=>[c[0],c[1]+off,c[2]+off,c[3]+off,c[4]+off]);cs[cs.length-1][4]=spot;
+   DATA[t[1]]=cs;PLANS[t[1]]=makePlan(cs,t[1])});
+  $("px").textContent=spot.toFixed(2);
+  $("src").textContent="Nến PAXG Binance neo spot gold-api (offset "+offset.toFixed(1)+") · "+new Date().toLocaleTimeString("vi-VN")+" · demo, chưa vào lệnh khi chưa có trigger";
+  renderPlan();renderCards();draw();
  }).catch(()=>{$("plan").textContent="⚠ Mất feed live — WAIT, không kẻ trendline."})}
-function atr(n){var s=0,c=0;for(var i=Math.max(1,CS.length-n);i<CS.length;i++){s+=Math.max(CS[i][2]-CS[i][3],Math.abs(CS[i][2]-CS[i-1][4]));c++}return s/c||1}
-function swings(hi){var out=[],r=5;for(var i=r;i<CS.length-r;i++){var v=CS[i][hi?2:3],ok=true,prom=1e9;for(var j=-r;j<=r;j++){if(!j)continue;var w=CS[i+j][hi?2:3];if(hi?w>v:w<v)ok=false;prom=Math.min(prom,Math.abs(v-w))}if(ok)out.push({i:i,t:CS[i][0],p:v,prom:prom})}return out}
+function atr(cs,n){var s=0,c=0;for(var i=Math.max(1,cs.length-n);i<cs.length;i++){s+=Math.max(cs[i][2]-cs[i][3],Math.abs(cs[i][2]-cs[i-1][4]),Math.abs(cs[i][3]-cs[i-1][4]));c++}return s/c||1}
+function swings(cs,iv,hi){var out=[],r=(iv=="1d"||iv=="1w"||iv=="1M")?5:7,a=atr(cs,14);
+ for(var i=r;i<cs.length-r;i++){var v=cs[i][hi?2:3],ok=true,sum=0,cnt=0;
+  for(var j=-r;j<=r;j++){if(!j)continue;var w=cs[i+j][hi?2:3];if(hi?w>=v:w<=v)ok=false;sum+=w;cnt++}
+  if(!ok)continue;var str=Math.abs(v-sum/cnt)/a;if(str<0.18)continue;
+  out.push({i:i,t:cs[i][0],p:v,str:str})}return out}
 function lineAt(L,i){return L.a.p+(L.b.p-L.a.p)*(i-L.a.i)/(L.b.i-L.a.i)}
-function best(sw,hi){var a=atr(14),best=null;for(var i=0;i<sw.length;i++)for(var j=i+1;j<sw.length;j++){var A=sw[i],B=sw[j];if(B.i-A.i<10)continue;var L={a:A,b:B};var now=lineAt(L,CS.length-1);if(hi?now<spot:now>spot)continue;var cross=0,touch=0;for(var k=A.i;k<CS.length;k++){if(hi?CS[k][4]>lineAt(L,k)+.3*a:CS[k][4]<lineAt(L,k)-.3*a)cross++;if(Math.abs((hi?CS[k][2]:CS[k][3])-lineAt(L,k))<.4*a)touch++}if(cross>3)continue;var score=A.prom+B.prom+touch*a+(B.i-A.i)*a*.02;if(!best||score>best.score)best={a:A,b:B,hi:hi,touch:touch,score:score,now:now}}return best}
-function band(above){var sw=swings(above).filter(s=>above?s.p>spot:s.p<spot).sort((p,q)=>Math.abs(p.p-spot)-Math.abs(q.p-spot));return sw[0]?sw[0].p:null}
-function makePlan(){var res=best(swings(true),true),sup=best(swings(false),false),a=atr(14);
- // bias: trendline kháng cự dốc xuống gần giá -> chờ SELL retest; hỗ trợ dốc lên -> chờ BUY
- var sell=res&&res.b.p<res.a.p,buy=sup&&sup.b.p>sup.a.p,L=sell?res:(buy?sup:(res||sup));
- if(!L)return{wait:"WAIT · chưa có trendline 2 swing thật — chưa vào demo",L:null};
- var entry=L.now,sgn=L.hi?-1:1,sl=entry-sgn*1.2*a,risk=Math.abs(entry-sl);
- var tp=sgn<0?band(false):band(true),rr=tp?Math.abs(tp-entry)/risk:0;
- if(!tp||rr<2)return{wait:"WAIT · TP chưa đủ 2R — chưa vào demo · chờ giá về trendline "+entry.toFixed(1)+" + nến "+tf+" từ chối",L:L,entry:entry,sl:sl};
- return{side:sgn<0?"SELL":"BUY",L:L,entry:entry,sl:sl,tp:tp,rr:rr,wait:"WAIT trigger · chạm "+entry.toFixed(1)+" + nến "+tf+" từ chối mới vào demo (chưa vào)"}}
-function renderPlan(){$("plan").innerHTML=plan.side?("<b>"+plan.side+" demo chờ trigger</b> · Entry "+plan.entry.toFixed(2)+" · SL "+plan.sl.toFixed(2)+" · TP "+plan.tp.toFixed(2)+" · "+plan.rr.toFixed(1)+"R<br>"+plan.wait):("<b>"+plan.wait+"</b>")}
-function draw(){var d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);if(!CS.length)return;
- var n=110,vis=CS.slice(-n),start=CS.length-n,R=64,B=22;
- var hi=Math.max(...vis.map(c=>c[2])),lo=Math.min(...vis.map(c=>c[3]));
- if(show&&plan&&plan.tp){hi=Math.max(hi,plan.tp,plan.sl);lo=Math.min(lo,plan.tp,plan.sl)}
- var pad=(hi-lo)*.08;hi+=pad;lo-=pad;var Y=p=>8+(hi-p)/(hi-lo)*(H-B-16),X=i=>(i-start+.5)/n*(W-R),bw=Math.max(2,(W-R)/n*.65);
+/* Chỉ giữ đường: 2 neo swing thật, cách >=15 nến, dốc vừa, xuyên thân <=2, vỡ đóng >0.35ATR <=1, râu sâu <=2, >=2 chạm swing */
+function best(cs,iv,sw,hi){var a=atr(cs,14),bst=null;
+ for(var i=0;i<sw.length;i++)for(var j=i+1;j<sw.length;j++){var A=sw[i],B=sw[j],len=B.i-A.i;
+  if(len<15||len>180)continue;var slope=(B.p-A.p)/len;if(Math.abs(slope)>0.30*a)continue;
+  if(hi?slope>0.02*a:slope<-0.02*a)continue;
+  var L={a:A,b:B},now=lineAt(L,cs.length-1),dist=hi?now-spot:spot-now;
+  if(dist<-0.2*a||dist>4.5*a)continue;
+  var body=0,broke=0,pierce=0;
+  for(var k=A.i;k<cs.length;k++){var lp=lineAt(L,k),o=cs[k][1],c=cs[k][4];
+   if(Math.min(o,c)<lp&&lp<Math.max(o,c))body++;
+   if(hi?c>lp+0.35*a:c<lp-0.35*a)broke++;
+   if(hi?cs[k][2]>lp+0.6*a:cs[k][3]<lp-0.6*a)pierce++}
+  if(body>2||broke>1||pierce>2)continue;
+  var touch=0;sw.forEach(s=>{if(s.i>=A.i&&Math.abs(s.p-lineAt(L,s.i))<0.30*a)touch++});
+  if(touch<2)continue;
+  var score=touch*2+A.str+B.str+len/60-dist/a*0.35-body*0.7-broke*1.5;
+  if(!bst||score>bst.score)bst={a:A,b:B,hi:hi,touch:touch,body:body,broke:broke,score:score,now:now}}
+ return bst}
+function bands(cs,iv,above,entry){var lim=above?Math.max(entry,spot):Math.min(entry,spot);
+ return swings(cs,iv,above).filter(s=>above?s.p>lim:s.p<lim).map(s=>s.p).sort((p,q)=>Math.abs(p-entry)-Math.abs(q-entry))}
+function makePlan(cs,iv){var a=atr(cs,14),res=best(cs,iv,swings(cs,iv,true),true),sup=best(cs,iv,swings(cs,iv,false),false);
+ var L=null;if(res&&sup)L=Math.abs(res.now-spot)<=Math.abs(sup.now-spot)?res:sup;else L=res||sup;
+ if(!L)return{wait:"WAIT · chưa có trendline đạt chuẩn 2 swing thật — không kẻ đường yếu",L:null};
+ var entry=L.now,sgn=L.hi?-1:1,zone=0.15*a,sl=entry-sgn*Math.max(0.9*a,zone+0.65*a),risk=Math.abs(entry-sl);
+ var cands=bands(cs,iv,sgn>0,entry),tp=null,rr=0;
+ for(var i=0;i<cands.length;i++){var r=Math.abs(cands[i]-entry)/risk;if(r>=2){tp=cands[i];rr=r;break}}
+ var base={L:L,entry:entry,zone:zone,sl:sl,side:sgn<0?"SELL":"BUY"};
+ if(!tp){base.wait="WAIT · TP gần nhất chưa đủ 2R · chờ giá về vùng "+(entry-zone).toFixed(1)+"–"+(entry+zone).toFixed(1)+" + nến từ chối";return base}
+ base.tp=tp;base.rr=rr;base.wait="WAIT trigger · chạm vùng "+(entry-zone).toFixed(1)+"–"+(entry+zone).toFixed(1)+" + nến từ chối mới vào demo";
+ return base}
+function renderPlan(){var p=plan();if(!p)return;
+ $("plan").innerHTML=p.tp?("<b>"+p.side+" demo chờ trigger</b> · Entry "+p.entry.toFixed(2)+" · SL "+p.sl.toFixed(2)+" · TP "+p.tp.toFixed(2)+" · "+p.rr.toFixed(1)+"R<br>"+p.wait):("<b>"+p.wait+"</b>")}
+function renderCards(){$("cards").innerHTML="";CARD_TFS.forEach(t=>{var p=PLANS[t[1]],d=document.createElement("div");
+ d.className="card"+(t[1]==tf?" on":"");d.dataset.tf=t[1];d.onclick=()=>setTf(t[1],true);
+ if(!p||!p.L){d.innerHTML="<h3>"+t[0]+" · <span class='wait'>WAIT</span></h3><span class='dim'>Chưa có trendline 2 swing thật — đứng ngoài.</span>"}
+ else{var cls=p.side=="SELL"?"sell":"buy";
+  d.innerHTML="<h3>"+t[0]+" · <span class='"+cls+"'>"+p.side+" chờ</span></h3>"+
+  "Vùng entry <b>"+(p.entry-p.zone).toFixed(1)+"–"+(p.entry+p.zone).toFixed(1)+"</b><br>"+
+  "SL "+p.sl.toFixed(1)+" · "+(p.tp?("TP "+p.tp.toFixed(1)+" · "+p.rr.toFixed(1)+"R"):"<span class='wait'>TP &lt;2R — WAIT</span>")+"<br>"+
+  "<span class='dim'>Trendline "+p.L.touch+" chạm · trigger: chạm vùng + nến "+t[0]+" từ chối, chưa vào demo</span>"}
+ $("cards").appendChild(d)})}
+function fmtT(t){var d=new Date(t*1000);return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+/* ===== Zoom / pan / pinch: view neo theo chỉ số nến ===== */
+function clampView(){var cs=CS();if(!cs.length)return;
+ view.n=Math.max(20,Math.min(260,Math.round(view.n)));
+ if(view.end==null)view.end=cs.length-1;
+ view.end=Math.max(view.n-1,Math.min(cs.length-1+Math.round(view.n*0.15),view.end))}
+function zoomAt(factor,frac){ /* frac 0..1 vị trí con trỏ/ngón trên chart, giữ nến dưới con trỏ đứng yên */
+ var cs=CS();if(!cs.length)return;clampView();
+ var start=view.end-view.n+1,anchor=start+frac*view.n;
+ view.n=Math.max(20,Math.min(260,Math.round(view.n*factor)));
+ view.end=Math.round(anchor-frac*view.n)+view.n-1;clampView();draw()}
+$("zin").onclick=()=>zoomAt(0.7,0.7);
+$("zout").onclick=()=>zoomAt(1.45,0.7);
+$("zreset").onclick=()=>{view={n:110,end:null};draw()};
+cv.addEventListener("wheel",e=>{e.preventDefault();var r=cv.getBoundingClientRect();
+ zoomAt(e.deltaY<0?0.85:1.18,(e.clientX-r.left)/r.width)},{passive:false});
+cv.addEventListener("dblclick",()=>{view={n:110,end:null};draw()});
+var ptrs=new Map(),drag=null,pinch=null;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size==1)drag={x:e.clientX,end:view.end};
+ if(ptrs.size==2){var p=[...ptrs.values()];pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),n:view.n,end:view.end};drag=null}});
+cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ var r=cv.getBoundingClientRect(),slotW=(r.width-66)/(view.n+Math.round(view.n*0.15));
+ if(ptrs.size==2&&pinch){var p=[...ptrs.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  if(d>10){var mid=((p[0].x+p[1].x)/2-r.left)/r.width;
+   view.n=pinch.n;view.end=pinch.end;zoomAt(pinch.d/d,mid)}return}
+ if(drag){view.end=drag.end-Math.round((e.clientX-drag.x)/slotW);clampView();draw()}});
+function ptrUp(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null}
+cv.addEventListener("pointerup",ptrUp);cv.addEventListener("pointercancel",ptrUp);
+window.__iris={zoomAt:zoomAt,getView:()=>({n:view.n,end:view.end}),setView:v=>{view=v;clampView();draw()}};
+function draw(){var d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+ cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+ var cs=CS();if(!cs.length||spot==null)return;clampView();
+ var p=plan(),L=(show&&p)?p.L:null;
+ var n=view.n,fut=Math.round(n*0.15),slots=n+fut,start=view.end-n+1,R=66,B=24;
+ var vis=cs.slice(Math.max(0,start),Math.min(cs.length,view.end+1));
+ if(!vis.length)return;
+ var hi=Math.max.apply(null,vis.map(c=>c[2])),lo=Math.min.apply(null,vis.map(c=>c[3]));
+ if(L){hi=Math.max(hi,L.a.p,L.b.p);lo=Math.min(lo,L.a.p,L.b.p)}
+ if(p&&p.entry&&view.end>=cs.length-1){hi=Math.max(hi,p.entry,p.sl,p.tp||p.entry);lo=Math.min(lo,p.entry,p.sl,p.tp||p.entry)}
+ var pad=(hi-lo)*0.07||1;hi+=pad;lo-=pad;
+ var Y=v=>8+(hi-v)/(hi-lo)*(H-B-16),X=i=>(i-start+0.5)/slots*(W-R),bw=Math.max(1.5,(W-R)/slots*0.65);
  x.strokeStyle="#1e293b";x.fillStyle="#94a3b8";x.font="11px system-ui";
- for(var g=0;g<=5;g++){var p=lo+(hi-lo)*g/5,y=Y(p);x.beginPath();x.moveTo(0,y);x.lineTo(W-R,y);x.stroke();x.fillText(p.toFixed(1),W-R+6,y+4)}
- vis.forEach((c,k)=>{var i=start+k,up=c[4]>=c[1];x.strokeStyle=x.fillStyle=up?"#22c55e":"#ef4444";x.beginPath();x.moveTo(X(i),Y(c[2]));x.lineTo(X(i),Y(c[3]));x.stroke();x.fillRect(X(i)-bw/2,Y(Math.max(c[1],c[4])),bw,Math.max(1,Math.abs(Y(c[1])-Y(c[4]))))});
- // live line same scale
+ for(var g=0;g<=5;g++){var pv=lo+(hi-lo)*g/5,y=Y(pv);x.beginPath();x.moveTo(0,y);x.lineTo(W-R,y);x.stroke();x.fillText(pv.toFixed(1),W-R+6,y+4)}
+ var step=Math.max(1,Math.ceil(n/5));
+ vis.forEach((c,k)=>{var i=Math.max(0,start)+k,up=c[4]>=c[1];
+  x.strokeStyle=x.fillStyle=up?"#22c55e":"#ef4444";
+  x.beginPath();x.moveTo(X(i),Y(c[2]));x.lineTo(X(i),Y(c[3]));x.stroke();
+  x.fillRect(X(i)-bw/2,Y(Math.max(c[1],c[4])),bw,Math.max(1,Math.abs(Y(c[1])-Y(c[4]))));
+  if(k%step==0){x.fillStyle="#64748b";x.fillText(fmtT(c[0]),X(i)-18,H-6)}});
  x.strokeStyle="#f5c542";x.setLineDash([5,4]);x.beginPath();x.moveTo(0,Y(spot));x.lineTo(W-R,Y(spot));x.stroke();x.setLineDash([]);
  x.fillStyle="#f5c542";x.fillRect(W-R,Y(spot)-9,R,18);x.fillStyle="#171106";x.font="bold 11px system-ui";x.fillText(spot.toFixed(2),W-R+5,Y(spot)+4);
- if(!show||!plan||!plan.L)return;var L=plan.L;
- x.strokeStyle="#38bdf8";x.lineWidth=2;x.beginPath();x.moveTo(X(L.a.i),Y(L.a.p));x.lineTo(X(CS.length+12),Y(lineAt(L,CS.length+12)));x.stroke();x.lineWidth=1;
- [L.a,L.b].forEach(s=>{x.fillStyle="#38bdf8";x.beginPath();x.arc(X(s.i),Y(s.p),4,0,7);x.fill()});
- x.fillStyle="#38bdf8";x.font="bold 12px system-ui";x.fillText("Trendline "+tf+" · "+L.touch+" chạm",10,18);
- if(plan.entry){var ex=X(CS.length-1);
-  x.fillStyle="rgba(239,68,68,.18)";x.fillRect(ex,Math.min(Y(plan.entry),Y(plan.sl)),W-R-ex,Math.abs(Y(plan.entry)-Y(plan.sl)));
-  if(plan.tp){x.fillStyle="rgba(34,197,94,.18)";x.fillRect(ex,Math.min(Y(plan.entry),Y(plan.tp)),W-R-ex,Math.abs(Y(plan.entry)-Y(plan.tp)))}
-  [["Entry "+plan.entry.toFixed(1),plan.entry,"#e5e7eb"],["SL "+plan.sl.toFixed(1),plan.sl,"#ef4444"]].concat(plan.tp?[["TP "+plan.tp.toFixed(1),plan.tp,"#22c55e"]]:[]).forEach(z=>{x.strokeStyle=z[2];x.beginPath();x.moveTo(ex,Y(z[1]));x.lineTo(W-R,Y(z[1]));x.stroke();x.fillStyle=z[2];x.font="bold 12px system-ui";x.fillText(z[0],ex+4,Y(z[1])-4)})}}
+ if(!L)return;
+ var ex=X(cs.length-1);
+ if(p.entry){x.fillStyle="rgba(56,189,248,.14)";x.fillRect(ex,Y(p.entry+p.zone),W-R-ex,Math.abs(Y(p.entry-p.zone)-Y(p.entry+p.zone)));
+  x.fillStyle="rgba(239,68,68,.16)";x.fillRect(ex,Math.min(Y(p.entry),Y(p.sl)),W-R-ex,Math.abs(Y(p.entry)-Y(p.sl)));
+  if(p.tp){x.fillStyle="rgba(34,197,94,.16)";x.fillRect(ex,Math.min(Y(p.entry),Y(p.tp)),W-R-ex,Math.abs(Y(p.entry)-Y(p.tp)))}}
+ x.strokeStyle="#38bdf8";x.lineWidth=2.5;x.beginPath();
+ x.moveTo(X(L.a.i),Y(L.a.p));x.lineTo(X(cs.length-1+fut),Y(lineAt(L,cs.length-1+fut)));x.stroke();x.lineWidth=1;
+ var labels=[];
+ [L.a,L.b].forEach((s,idx)=>{x.fillStyle="#07090d";x.strokeStyle="#38bdf8";x.lineWidth=2.5;
+  x.beginPath();x.arc(X(s.i),Y(s.p),5,0,7);x.fill();x.stroke();x.lineWidth=1;
+  x.fillStyle="#38bdf8";x.beginPath();x.arc(X(s.i),Y(s.p),2,0,7);x.fill();
+  labels.push({x:Math.max(8,Math.min(X(s.i)+8,W-R-150)),y:Y(s.p)+(L.hi?-14:20),t:(idx?"Neo 2 ":"Neo 1 ")+s.p.toFixed(1)+" · "+fmtT(s.t),c:"#38bdf8"})});
+ var mid=Math.floor((L.a.i+L.b.i)/2);
+ labels.push({x:Math.max(8,Math.min(X(mid),W-R-190)),y:Y(lineAt(L,mid))+(L.hi?-16:24),t:"Trendline "+tf+" · "+L.touch+" chạm · xuyên thân "+L.body,c:"#38bdf8"});
+ if(p.entry){[["Entry "+p.entry.toFixed(1),p.entry,"#e5e7eb"],["SL "+p.sl.toFixed(1),p.sl,"#f87171"]].concat(p.tp?[["TP "+p.tp.toFixed(1)+" · "+p.rr.toFixed(1)+"R",p.tp,"#4ade80"]]:[["WAIT · TP <2R",p.entry,"#f5c542"]]).forEach(z=>{
+  x.strokeStyle=z[2];x.setLineDash([4,3]);x.beginPath();x.moveTo(ex,Y(z[1]));x.lineTo(W-R,Y(z[1]));x.stroke();x.setLineDash([]);
+  labels.push({x:Math.max(8,Math.min(ex+4,W-R-118)),y:Y(z[1]),t:z[0],c:z[2]})})}
+ labels.sort((a,b)=>a.y-b.y);
+ for(var li=1;li<labels.length;li++)if(labels[li].y-labels[li-1].y<18)labels[li].y=labels[li-1].y+18;
+ labels.forEach(z=>{x.fillStyle=z.c;x.font="bold 12px system-ui";x.fillText(z.t,z.x,Math.max(14,Math.min(H-B-4,z.y)))})}
 addEventListener("resize",draw);load();setInterval(load,60000);
 </script>
 <script>
@@ -78,7 +185,7 @@ addEventListener("resize",draw);load();setInterval(load,60000);
     btn.onclick = function(){ alert(btn.title); };
     return;
   }
-  var regPromise = navigator.serviceWorker.register('sw.js?v=24-push').catch(function(){ return null; });
+  var regPromise = navigator.serviceWorker.register('sw.js?v=27-chart').catch(function(){ return null; });
   function refresh(){
     if (Notification.permission === 'denied') {
       setBtn('🔕 Iris đang bị chặn thông báo', 'warn', 'Vào Cài đặt iPhone → Thông báo → Iris để cho phép lại.');
@@ -127,5 +234,5 @@ addEventListener("resize",draw);load();setInterval(load,60000);
   refresh();
 })();
 
-
+</script>
 </body></html>
