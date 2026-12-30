@@ -1,23 +1,25 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IRIS v30 — XAUUSD Chart</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
+<title>IRIS v31 — XAUUSD Chart</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
 <style>*{box-sizing:border-box}body{margin:0;background:#07090d;color:#e5e7eb;font-family:system-ui}header{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}b{font-size:18px}#px{font-size:22px;font-weight:800;color:#f5c542}button{background:#101722;color:#e5e7eb;border:1px solid #334155;border-radius:999px;padding:7px 11px;font-weight:700;cursor:pointer}.tf button.on{background:#f5c542;color:#171106}#draw{border-color:#f5c542;color:#f5c542}.zoom button{padding:7px 13px;font-size:16px;line-height:1}#irisPushBtn{margin-left:auto;color:#f5c542;border-color:#f5c54266}#irisPushBtn.on{background:#f5c542;color:#171106}#plan{padding:0 12px 8px;font-size:15px;line-height:1.35}#plan b{font-size:15px}canvas{display:block;width:100vw;height:52dvh;min-height:300px;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#hint{padding:2px 12px;font-size:11px;color:#64748b}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:8px 12px}.card{background:#0d1420;border:1px solid #1e293b;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.45;cursor:pointer}.card.on{border-color:#f5c542}.card h3{margin:0 0 3px;font-size:14px}.sell{color:#f87171}.buy{color:#4ade80}.wait{color:#f5c542}.card .dim{color:#94a3b8}#src{padding:4px 12px 12px;font-size:11px;color:#94a3b8}#note{margin:0 12px 8px;background:#0d1420;border:1px solid #f5c54255;border-left:4px solid #f5c542;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}#note .who{color:#f5c542;font-weight:800}#events{margin:0 12px 8px;background:#0a0f18;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6}#events h3{margin:0 0 4px;font-size:13px;color:#f5c542}#events .ev{border-top:1px solid #16202f;padding:5px 0}#events .tm{color:#64748b}.card .note{color:#cbd5e1}</style></head><body>
 <header><b>XAUUSD</b><span id="px">—</span><span class="tf" id="tfs"></span><button id="draw">Kẻ trendline</button><span class="zoom"><button id="zin" title="Phóng to">＋</button> <button id="zout" title="Thu nhỏ">－</button> <button id="zreset" title="Về mặc định" style="font-size:13px">⟲</button></span><button id="irisPushBtn">🔔 Bật thông báo Iris</button></header>
 <div id="plan">Đang tải nến live…</div><div id="note">Iris đang đọc chart…</div><canvas id="cv"></canvas>
-<div id="hint">Lăn chuột / chụm 2 ngón: phóng to–thu nhỏ · Kéo trái: tự tải thêm nến cũ · Thu nhỏ −: xem xa hơn · Nhấn đúp: reset · Nhấp vào chart / khung / thẻ: Iris kẻ trendline + ENTRY/TP/SL khung đó · Đường cam nét đứt = tham khảo chưa đạt chuẩn, WAIT không vào lệnh</div>
+<div id="hint">Lăn chuột / chụm 2 ngón: phóng to–thu nhỏ · Kéo trái/phải: pan thời gian (kéo trái tự tải thêm nến cũ) · Kéo lên/xuống: pan dọc theo giá · ⟲/nhấn đúp: về giữa · Thu nhỏ −: xem xa hơn · Nhấp vào chart / khung / thẻ: Iris kẻ trendline + ENTRY/TP/SL khung đó · Đường cam nét đứt = tham khảo chưa đạt chuẩn, WAIT không vào lệnh</div>
 <div id="cards"></div><div id="events"></div><div id="src"></div>
 <script>
 var TFS=[["5m","5m"],["15m","15m"],["30m","30m"],["1h","1h"],["4h","4h"],["D","1d"],["W","1w"],["M","1M"]];
 var CARD_TFS=TFS.slice(0,7); /* nhận định 5m..W theo Long chốt */
 var qs=new URLSearchParams(location.search);
 var tf=qs.get("tf")||"15m",show=qs.has("draw"),spot=null,offset=0,DATA={},PLANS={},OFFSETS={},OLDER_BUSY={},OLDER_DONE={};
-/* view: n = số nến hiện, end = chỉ số nến cuối vùng xem (neo theo chỉ số nến, trendline neo index/giá nên zoom/pan không dịch) */
-var view={n:110,end:null};
+/* view: n = số nến hiện, end = chỉ số nến cuối vùng xem (neo theo chỉ số nến, trendline neo index/giá nên zoom/pan không dịch)
+   y = pan dọc theo đơn vị giá: cộng vào cả hi/lo khi vẽ, kéo xuống thì nến đi xuống theo ngón tay. */
+var view={n:110,end:null,y:0};
+var lastSpan=0,lastPP=0; /* thang giá lần vẽ gần nhất: span + giá/px, để đổi px kéo dọc -> giá */
 var PREV={},EVENTS=[];try{EVENTS=JSON.parse(localStorage.getItem("iris-v28-events")||"[]")}catch(e){EVENTS=[]}
 var $=id=>document.getElementById(id),cv=$("cv"),x=cv.getContext("2d");
 function CS(){return DATA[tf]||[]}
 function plan(){return PLANS[tf]}
 TFS.forEach(t=>{var b=document.createElement("button");b.textContent=t[0];b.dataset.tf=t[1];if(t[1]==tf)b.className="on";b.onclick=()=>setTf(t[1],true);$("tfs").appendChild(b)});
-function setTf(v,drawIt){tf=v;view={n:110,end:null};if(drawIt)show=true;$("draw").textContent=show?"Ẩn trendline":"Kẻ trendline";
+function setTf(v,drawIt){tf=v;view={n:110,end:null,y:0};if(drawIt)show=true;$("draw").textContent=show?"Ẩn trendline":"Kẻ trendline";
  document.querySelectorAll(".tf button").forEach(e=>e.classList.toggle("on",e.dataset.tf==tf));
  document.querySelectorAll(".card").forEach(e=>e.classList.toggle("on",e.dataset.tf==tf));
  renderPlan();renderNote();draw()}
@@ -196,7 +198,9 @@ function fmtT(t){var d=new Date(t*1000);return ("0"+d.getDate()).slice(-2)+"/"+(
 function clampView(){var cs=CS();if(!cs.length)return;
  view.n=Math.max(20,Math.min(Math.max(1000,cs.length),Math.round(view.n)));
  if(view.end==null)view.end=cs.length-1;
- view.end=Math.max(view.n-1,Math.min(cs.length-1+Math.round(view.n*0.28),view.end))}
+ view.end=Math.max(view.n-1,Math.min(cs.length-1+Math.round(view.n*0.28),view.end));
+ if(typeof view.y!="number"||!isFinite(view.y))view.y=0;
+ if(lastSpan>0)view.y=Math.max(-2*lastSpan,Math.min(2*lastSpan,view.y))}
 function zoomAt(factor,frac){ /* frac 0..1 vị trí con trỏ/ngón trên chart, giữ nến dưới con trỏ đứng yên */
  var cs=CS();if(!cs.length)return;clampView();
  var start=view.end-view.n+1,anchor=start+frac*view.n;
@@ -204,23 +208,24 @@ function zoomAt(factor,frac){ /* frac 0..1 vị trí con trỏ/ngón trên chart
  view.end=Math.round(anchor-frac*view.n)+view.n-1;clampView();if(view.n>=cs.length)view.end=cs.length-1;draw();maybeLoadOlder()}
 $("zin").onclick=()=>zoomAt(0.7,0.7);
 $("zout").onclick=()=>zoomAt(1.45,0.7);
-$("zreset").onclick=()=>{view={n:110,end:null};draw()};
+$("zreset").onclick=()=>{view={n:110,end:null,y:0};draw()};
 cv.addEventListener("wheel",e=>{e.preventDefault();var r=cv.getBoundingClientRect();
+ if(e.shiftKey){view.y=(view.y||0)+(e.deltaY>0?1:-1)*40*lastPP;clampView();draw();return} /* Shift+lăn: pan dọc */
  zoomAt(e.deltaY<0?0.85:1.18,(e.clientX-r.left)/r.width)},{passive:false});
-cv.addEventListener("dblclick",()=>{view={n:110,end:null};draw()});
+cv.addEventListener("dblclick",()=>{view={n:110,end:null,y:0};draw()});
 var ptrs=new Map(),drag=null,pinch=null,tapDown=null;
 cv.addEventListener("pointerdown",e=>{tapDown={x:e.clientX,y:e.clientY,t:Date.now()};cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(ptrs.size==1)drag={x:e.clientX,end:view.end};
- if(ptrs.size==2){var p=[...ptrs.values()];pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),n:view.n,end:view.end};drag=null}});
+ if(ptrs.size==1)drag={x:e.clientX,y:e.clientY,end:view.end,y0:view.y||0,pp:lastPP};
+ if(ptrs.size==2){var p=[...ptrs.values()];pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),n:view.n,end:view.end,cy:(p[0].y+p[1].y)/2,y0:view.y||0,pp:lastPP};drag=null}});
 cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- var r=cv.getBoundingClientRect(),slotW=(r.width-66)/(view.n+Math.round(view.n*0.15));
+ var r=cv.getBoundingClientRect(),slotW=(r.width-66)/(view.n+Math.round(view.n*0.28));
  if(ptrs.size==2&&pinch){var p=[...ptrs.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
   if(d>10){var mid=((p[0].x+p[1].x)/2-r.left)/r.width;
-   view.n=pinch.n;view.end=pinch.end;zoomAt(pinch.d/d,mid)}return}
- if(drag){view.end=drag.end-Math.round((e.clientX-drag.x)/slotW);clampView();draw();maybeLoadOlder()}});
+   view.n=pinch.n;view.end=pinch.end;view.y=pinch.y0+((p[0].y+p[1].y)/2-pinch.cy)*pinch.pp;zoomAt(pinch.d/d,mid)}return}
+ if(drag){view.end=drag.end-Math.round((e.clientX-drag.x)/slotW);view.y=drag.y0+(e.clientY-drag.y)*drag.pp;clampView();draw();maybeLoadOlder()}});
 function ptrUp(e){if(tapDown&&Date.now()-tapDown.t<500&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)<12){show=true;$("draw").textContent="Ẩn trendline";renderPlan();renderNote();draw()}tapDown=null;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null}
 cv.addEventListener("pointerup",ptrUp);cv.addEventListener("pointercancel",ptrUp);
-window.__iris={zoomAt:zoomAt,setTf:setTf,maybeLoadOlder:maybeLoadOlder,getView:()=>({n:view.n,end:view.end}),setView:v=>{view=v;clampView();draw();maybeLoadOlder()},info:()=>({tf:tf,len:CS().length,first:CS().length?CS()[0][0]:null,last:CS().length?CS()[CS().length-1][0]:null,view:{n:view.n,end:view.end}})};
+window.__iris={zoomAt:zoomAt,setTf:setTf,maybeLoadOlder:maybeLoadOlder,getView:()=>({n:view.n,end:view.end,y:view.y||0}),setView:v=>{view={n:v.n,end:v.end,y:v.y||0};clampView();draw();maybeLoadOlder()},info:()=>({tf:tf,len:CS().length,first:CS().length?CS()[0][0]:null,last:CS().length?CS()[CS().length-1][0]:null,view:{n:view.n,end:view.end,y:view.y||0}})};
 function draw(){var d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
  cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
  var cs=CS();if(!cs.length||spot==null)return;clampView();
@@ -233,6 +238,8 @@ function draw(){var d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(
  if(p&&p.entry&&view.end>=cs.length-1){hi=Math.max(hi,p.entry,p.sl,p.tp||p.entry);lo=Math.min(lo,p.entry,p.sl,p.tp||p.entry)}
  if(show&&p&&p.zones)p.zones.forEach(z=>{hi=Math.max(hi,z.hi);lo=Math.min(lo,z.lo)})
  var pad=(hi-lo)*0.07||1;hi+=pad;lo-=pad;
+ lastSpan=hi-lo;lastPP=lastSpan/Math.max(1,H-B-16);
+ var yOff=Math.max(-2*lastSpan,Math.min(2*lastSpan,view.y||0));view.y=yOff;hi+=yOff;lo+=yOff;
  var Y=v=>8+(hi-v)/(hi-lo)*(H-B-16),X=i=>(i-start+0.5)/slots*(W-R),bw=Math.max(1.5,(W-R)/slots*0.65);
  x.strokeStyle="#1e293b";x.fillStyle="#94a3b8";x.font="11px system-ui";
  for(var g=0;g<=5;g++){var pv=lo+(hi-lo)*g/5,y=Y(pv);x.beginPath();x.moveTo(0,y);x.lineTo(W-R,y);x.stroke();x.fillText(pv.toFixed(1),W-R+6,y+4)}
@@ -244,6 +251,7 @@ function draw(){var d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(
   x.fillRect(X(i)-bw/2,Y(Math.max(c[1],c[4])),bw,Math.max(1,Math.abs(Y(c[1])-Y(c[4]))));
   if(k%step==0||k==vis.length-1){x.fillStyle="#64748b";var lab=fmtAxis(c[0],spanT);
    x.fillText(lab,Math.max(2,Math.min(X(i)-22,W-R-64)),H-6)}});
+ if(yOff){x.fillStyle="#f5c542";x.font="bold 11px system-ui";x.fillText("⇕ pan dọc "+(yOff>0?"+":"")+yOff.toFixed(1)+" · ⟲ về giữa",Math.max(8,W-R-190),18)}
  x.strokeStyle="#f5c542";x.setLineDash([5,4]);x.beginPath();x.moveTo(0,Y(spot));x.lineTo(W-R,Y(spot));x.stroke();x.setLineDash([]);
  x.fillStyle="#f5c542";x.fillRect(W-R,Y(spot)-9,R,18);x.fillStyle="#171106";x.font="bold 11px system-ui";x.fillText(spot.toFixed(2),W-R+5,Y(spot)+4);
  if(!show||!p)return;
@@ -301,7 +309,7 @@ addEventListener("resize",draw);load();setInterval(load,60000);
     btn.onclick = function(){ alert(btn.title); };
     return;
   }
-  var regPromise = navigator.serviceWorker.register('sw.js?v=30-weakline').catch(function(){ return null; });
+  var regPromise = navigator.serviceWorker.register('sw.js?v=31-ypan').catch(function(){ return null; });
   function refresh(){
     if (Notification.permission === 'denied') {
       setBtn('🔕 Iris đang bị chặn thông báo', 'warn', 'Vào Cài đặt iPhone → Thông báo → Iris để cho phép lại.');
