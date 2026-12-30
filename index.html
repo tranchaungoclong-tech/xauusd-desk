@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IRIS v29 — XAUUSD Chart</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
+<title>IRIS v30 — XAUUSD Chart</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
 <style>*{box-sizing:border-box}body{margin:0;background:#07090d;color:#e5e7eb;font-family:system-ui}header{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}b{font-size:18px}#px{font-size:22px;font-weight:800;color:#f5c542}button{background:#101722;color:#e5e7eb;border:1px solid #334155;border-radius:999px;padding:7px 11px;font-weight:700;cursor:pointer}.tf button.on{background:#f5c542;color:#171106}#draw{border-color:#f5c542;color:#f5c542}.zoom button{padding:7px 13px;font-size:16px;line-height:1}#irisPushBtn{margin-left:auto;color:#f5c542;border-color:#f5c54266}#irisPushBtn.on{background:#f5c542;color:#171106}#plan{padding:0 12px 8px;font-size:15px;line-height:1.35}#plan b{font-size:15px}canvas{display:block;width:100vw;height:52dvh;min-height:300px;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#hint{padding:2px 12px;font-size:11px;color:#64748b}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:8px 12px}.card{background:#0d1420;border:1px solid #1e293b;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.45;cursor:pointer}.card.on{border-color:#f5c542}.card h3{margin:0 0 3px;font-size:14px}.sell{color:#f87171}.buy{color:#4ade80}.wait{color:#f5c542}.card .dim{color:#94a3b8}#src{padding:4px 12px 12px;font-size:11px;color:#94a3b8}#note{margin:0 12px 8px;background:#0d1420;border:1px solid #f5c54255;border-left:4px solid #f5c542;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}#note .who{color:#f5c542;font-weight:800}#events{margin:0 12px 8px;background:#0a0f18;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6}#events h3{margin:0 0 4px;font-size:13px;color:#f5c542}#events .ev{border-top:1px solid #16202f;padding:5px 0}#events .tm{color:#64748b}.card .note{color:#cbd5e1}</style></head><body>
 <header><b>XAUUSD</b><span id="px">—</span><span class="tf" id="tfs"></span><button id="draw">Kẻ trendline</button><span class="zoom"><button id="zin" title="Phóng to">＋</button> <button id="zout" title="Thu nhỏ">－</button> <button id="zreset" title="Về mặc định" style="font-size:13px">⟲</button></span><button id="irisPushBtn">🔔 Bật thông báo Iris</button></header>
 <div id="plan">Đang tải nến live…</div><div id="note">Iris đang đọc chart…</div><canvas id="cv"></canvas>
-<div id="hint">Lăn chuột / chụm 2 ngón: phóng to–thu nhỏ · Kéo trái: tự tải thêm nến cũ · Thu nhỏ −: xem xa hơn · Nhấn đúp: reset · Nhấp vào chart / khung / thẻ: Iris đề xuất trendline + ENTRY/TP/SL khung đó</div>
+<div id="hint">Lăn chuột / chụm 2 ngón: phóng to–thu nhỏ · Kéo trái: tự tải thêm nến cũ · Thu nhỏ −: xem xa hơn · Nhấn đúp: reset · Nhấp vào chart / khung / thẻ: Iris kẻ trendline + ENTRY/TP/SL khung đó · Đường cam nét đứt = tham khảo chưa đạt chuẩn, WAIT không vào lệnh</div>
 <div id="cards"></div><div id="events"></div><div id="src"></div>
 <script>
 var TFS=[["5m","5m"],["15m","15m"],["30m","30m"],["1h","1h"],["4h","4h"],["D","1d"],["W","1w"],["M","1M"]];
@@ -38,7 +38,7 @@ function maybeLoadOlder(){var cs=CS();if(!cs.length||OLDER_BUSY[tf]||OLDER_DONE[
   var add=(raw0||[]).map(c=>[c[0]/1000,+c[1]+off,+c[2]+off,+c[3]+off,+c[4]+off]).filter(c=>c[0]<firstT&&!seen[c[0]]);
   if(!add.length){OLDER_DONE[iv]=true;OLDER_BUSY[iv]=false;return}
   DATA[iv]=add.concat(cur);
-  var pl=PLANS[iv];if(pl&&pl.L){pl.L.a.i+=add.length;pl.L.b.i+=add.length}
+  var pl=PLANS[iv];if(pl&&pl.L){pl.L.a.i+=add.length;pl.L.b.i+=add.length}if(pl&&pl.weakL){pl.weakL.a.i+=add.length;pl.weakL.b.i+=add.length}
   if(PREV[iv])PREV[iv].sig="shifted"; /* tránh báo trend mới giả do chỉ số neo dịch */
   if(iv==tf&&view.end!=null)view.end+=add.length;
   OLDER_BUSY[iv]=false;draw();
@@ -87,6 +87,25 @@ function best(cs,iv,sw,hi){var a=atr(cs,14),bst=null;
   var score=touch*2+A.str+B.str+len/60-dist/a*0.35-body*0.7-broke*1.5;
   if(!bst||score>bst.score)bst={a:A,b:B,hi:hi,touch:touch,body:body,broke:broke,score:score,now:now}}
  return bst}
+/* Đường tham khảo khi chưa có đường đạt chuẩn: nới tiêu chí để người dùng vẫn nhìn thấy cấu trúc,
+   vẽ nét đứt cam + ghi WAIT, TUYỆT ĐỐI không dùng làm entry/SL/TP. */
+function bestWeak(cs,iv,sw,hi){var a=atr(cs,14),bst=null;
+ for(var i=0;i<sw.length;i++)for(var j=i+1;j<sw.length;j++){var A=sw[i],B=sw[j],len=B.i-A.i;
+  if(len<12||len>260)continue;var slope=(B.p-A.p)/len;if(Math.abs(slope)>0.60*a)continue;
+  if(hi?slope>0.05*a:slope<-0.05*a)continue;
+  var L={a:A,b:B},now=lineAt(L,cs.length-1),dist=hi?now-spot:spot-now;
+  if(dist<-1.5*a||dist>8*a)continue;
+  var body=0,broke=0,pierce=0;
+  for(var k=A.i;k<cs.length;k++){var lp=lineAt(L,k),o=cs[k][1],c=cs[k][4];
+   if(Math.min(o,c)<lp&&lp<Math.max(o,c))body++;
+   if(hi?c>lp+0.35*a:c<lp-0.35*a)broke++;
+   if(hi?cs[k][2]>lp+0.6*a:cs[k][3]<lp-0.6*a)pierce++}
+  if(body>16||broke>12||pierce>12)continue;
+  var touch=0;sw.forEach(s=>{if(s.i>=A.i&&Math.abs(s.p-lineAt(L,s.i))<0.30*a)touch++});
+  if(touch<2)continue;
+  var score=touch*2+A.str+B.str+len/80-Math.abs(dist)/a*0.8-body*0.45-broke*0.8-pierce*0.3;
+  if(!bst||score>bst.score)bst={a:A,b:B,hi:hi,touch:touch,body:body,broke:broke,score:score,now:now,weak:true}}
+ return bst}
 function bands(cs,iv,above,entry){var lim=above?Math.max(entry,spot):Math.min(entry,spot);
  return swings(cs,iv,above).filter(s=>above?s.p>lim:s.p<lim).map(s=>s.p).sort((p,q)=>Math.abs(p-entry)-Math.abs(q-entry))}
 function srZone(cs,iv,above,base){var a=atr(cs,14),sw=swings(cs,iv,above).filter(z=>above?z.p>spot-0.2*a:z.p<spot+0.2*a);
@@ -100,7 +119,10 @@ function makePlan(full,iv){var base=Math.max(0,full.length-300),cs=full.slice(ba
  [res,sup].forEach(L=>{if(L){L.a.i+=base;L.b.i+=base}});
  var L=null;if(res&&sup)L=Math.abs(res.now-spot)<=Math.abs(sup.now-spot)?res:sup;else L=res||sup;
  var zones=[srZone(cs,iv,true,base),srZone(cs,iv,false,base)].filter(Boolean);
- if(!L)return{wait:"WAIT · chưa có trendline đạt chuẩn 2 swing thật — không kẻ đường yếu",L:null,zones:zones};
+ if(!L){var wRes=bestWeak(cs,iv,swings(cs,iv,true),true),wSup=bestWeak(cs,iv,swings(cs,iv,false),false);
+  [wRes,wSup].forEach(W=>{if(W){W.a.i+=base;W.b.i+=base}});
+  var weakL=(wRes&&wSup)?(Math.abs(wRes.now-spot)<=Math.abs(wSup.now-spot)?wRes:wSup):(wRes||wSup);
+  return{wait:"WAIT · chưa có trendline đạt chuẩn 2 swing thật — đường cam nét đứt chỉ để tham khảo, không vào lệnh",L:null,weakL:weakL,zones:zones}}
  var entry=L.now,sgn=L.hi?-1:1,zone=0.15*a,sl=entry-sgn*Math.max(0.9*a,zone+0.65*a),risk=Math.abs(entry-sl);
  var cands=bands(cs,iv,sgn>0,entry),tp=null,rr=0;
  for(var i=0;i<cands.length;i++){var r=Math.abs(cands[i]-entry)/risk;if(r>=2){tp=cands[i];rr=r;break}}
@@ -117,7 +139,8 @@ function structure(full,iv){var cs=full.slice(-300),hi=swings(cs,iv,true).slice(
  return tags.join(", ")}
 function humanNote(iv){var cs=DATA[iv],p=PLANS[iv],lab=tfLabel(iv);if(!cs||!p)return "Iris chưa có dữ liệu khung "+lab+".";
  var st=structure(cs,iv),last=cs[cs.length-1],prev=cs[cs.length-2]||last;
- if(!p.L)return "Khung "+lab+" t chưa thấy đường nào đủ sạch để kẻ — swing còn rối"+(st?(" ("+st+")"):"")+". Kẻ bừa là tự lừa mình, nên t đứng ngoài chờ giá tạo hai neo rõ ràng rồi mới tính entry.";
+ if(!p.L){var wn=p.weakL?(" T kẻ đường tham khảo nét đứt cam qua "+p.weakL.a.p.toFixed(1)+" ("+fmtT(p.weakL.a.t)+") và "+p.weakL.b.p.toFixed(1)+" ("+fmtT(p.weakL.b.t)+"), "+p.weakL.touch+" chạm nhưng xuyên thân "+p.weakL.body+" lần nên chưa đạt chuẩn — chỉ nhìn cấu trúc, không tính entry."):"";
+  return "Khung "+lab+" t chưa thấy đường nào đủ sạch để vào lệnh — swing còn rối"+(st?(" ("+st+")"):"")+"."+wn+" T đứng ngoài chờ giá tạo hai neo rõ ràng rồi mới tính entry."}
  var L=p.L,kind=L.hi?"kháng cự chéo":"hỗ trợ chéo",slope=(L.b.p-L.a.p)/(L.b.i-L.a.i);
  var dist=Math.abs(spot-p.entry),a=atr(cs,14);
  var near=dist<=p.zone?"Giá đang nằm ngay trong vùng entry":(dist<1.2*a?"Giá đang tiến sát vùng entry":"Giá còn cách vùng entry "+dist.toFixed(1)+" giá");
@@ -154,7 +177,7 @@ function renderEvents(){var el=$("events");if(!el)return;
  el.innerHTML="<h3>Iris ghi nhận biến động trend (tự cập nhật mỗi phút)</h3>"+
  (EVENTS.length?EVENTS.slice(0,8).map(e=>"<div class='ev'><span class='tm'>"+new Date(e.ts).toLocaleString("vi-VN")+" · "+e.tf+" · giá "+(+e.price).toFixed(1)+"</span><br>"+e.text+"<br><span class='tm'>Hủy/đổi ý khi: "+e.inval+"</span></div>").join(""):"<div class='ev'>Chưa có phá trend / trend mới. Iris đang canh.</div>")}
 function renderPlan(){var p=plan();if(!p)return;
- $("plan").innerHTML=p.tp?("<b>"+p.side+" demo chờ trigger</b> · Entry "+p.entry.toFixed(2)+" · SL "+p.sl.toFixed(2)+" · TP "+p.tp.toFixed(2)+" · "+p.rr.toFixed(1)+"R<br>"+p.wait):("<b>"+p.wait+"</b>")}
+ $("plan").innerHTML=(p.tp?("<b>"+p.side+" demo chờ trigger</b> · Entry "+p.entry.toFixed(2)+" · SL "+p.sl.toFixed(2)+" · TP "+p.tp.toFixed(2)+" · "+p.rr.toFixed(1)+"R<br>"+p.wait):("<b>"+p.wait+"</b>"))+((!p.L&&p.weakL)?("<br>"+(show?"Đã kẻ đường tham khảo nét đứt cam + vùng hỗ trợ/kháng cự trên chart.":"Bấm “Kẻ trendline” để xem đường tham khảo nét đứt cam + vùng hỗ trợ/kháng cự.")):"")}
 function renderCards(){$("cards").innerHTML="";CARD_TFS.forEach(t=>{var p=PLANS[t[1]],d=document.createElement("div");
  d.className="card"+(t[1]==tf?" on":"");d.dataset.tf=t[1];d.onclick=()=>setTf(t[1],true);
  if(!p||!p.L){d.innerHTML="<h3>"+t[0]+" · <span class='wait'>WAIT</span></h3><span class='dim'>Chưa có trendline 2 swing thật — đứng ngoài.</span>"}
@@ -195,20 +218,20 @@ cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
   if(d>10){var mid=((p[0].x+p[1].x)/2-r.left)/r.width;
    view.n=pinch.n;view.end=pinch.end;zoomAt(pinch.d/d,mid)}return}
  if(drag){view.end=drag.end-Math.round((e.clientX-drag.x)/slotW);clampView();draw();maybeLoadOlder()}});
-function ptrUp(e){if(tapDown&&Date.now()-tapDown.t<350&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)<6){show=true;$("draw").textContent="Ẩn trendline";renderPlan();renderNote();draw()}tapDown=null;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null}
+function ptrUp(e){if(tapDown&&Date.now()-tapDown.t<500&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)<12){show=true;$("draw").textContent="Ẩn trendline";renderPlan();renderNote();draw()}tapDown=null;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null}
 cv.addEventListener("pointerup",ptrUp);cv.addEventListener("pointercancel",ptrUp);
 window.__iris={zoomAt:zoomAt,setTf:setTf,maybeLoadOlder:maybeLoadOlder,getView:()=>({n:view.n,end:view.end}),setView:v=>{view=v;clampView();draw();maybeLoadOlder()},info:()=>({tf:tf,len:CS().length,first:CS().length?CS()[0][0]:null,last:CS().length?CS()[CS().length-1][0]:null,view:{n:view.n,end:view.end}})};
 function draw(){var d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
  cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
  var cs=CS();if(!cs.length||spot==null)return;clampView();
- var p=plan(),L=(show&&p)?p.L:null;
+ var p=plan(),L=(show&&p)?(p.L||p.weakL):null,weak=!!(show&&p&&!p.L&&p.weakL);
  var n=view.n,fut=Math.round(n*0.28),slots=n+fut,start=view.end-n+1,R=66,B=24;
  var vis=cs.slice(Math.max(0,start),Math.min(cs.length,view.end+1));
  if(!vis.length)return;
  var hi=Math.max.apply(null,vis.map(c=>c[2])),lo=Math.min.apply(null,vis.map(c=>c[3]));
  if(L){hi=Math.max(hi,L.a.p,L.b.p);lo=Math.min(lo,L.a.p,L.b.p)}
  if(p&&p.entry&&view.end>=cs.length-1){hi=Math.max(hi,p.entry,p.sl,p.tp||p.entry);lo=Math.min(lo,p.entry,p.sl,p.tp||p.entry)}
- if(L&&p.zones)p.zones.forEach(z=>{hi=Math.max(hi,z.hi);lo=Math.min(lo,z.lo)})
+ if(show&&p&&p.zones)p.zones.forEach(z=>{hi=Math.max(hi,z.hi);lo=Math.min(lo,z.lo)})
  var pad=(hi-lo)*0.07||1;hi+=pad;lo-=pad;
  var Y=v=>8+(hi-v)/(hi-lo)*(H-B-16),X=i=>(i-start+0.5)/slots*(W-R),bw=Math.max(1.5,(W-R)/slots*0.65);
  x.strokeStyle="#1e293b";x.fillStyle="#94a3b8";x.font="11px system-ui";
@@ -223,24 +246,26 @@ function draw(){var d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(
    x.fillText(lab,Math.max(2,Math.min(X(i)-22,W-R-64)),H-6)}});
  x.strokeStyle="#f5c542";x.setLineDash([5,4]);x.beginPath();x.moveTo(0,Y(spot));x.lineTo(W-R,Y(spot));x.stroke();x.setLineDash([]);
  x.fillStyle="#f5c542";x.fillRect(W-R,Y(spot)-9,R,18);x.fillStyle="#171106";x.font="bold 11px system-ui";x.fillText(spot.toFixed(2),W-R+5,Y(spot)+4);
- if(!L)return;
+ if(!show||!p)return;
  var ex=X(cs.length-1),zoneLabels=[];
  if(p.zones)p.zones.forEach(z=>{var zx=Math.max(0,X(z.from)),zy=Y(z.hi),zh=Math.max(6,Y(z.lo)-Y(z.hi));
   x.fillStyle=z.above?"rgba(248,113,113,.13)":"rgba(74,222,128,.13)";x.fillRect(zx,zy,W-R-zx,zh);
   x.strokeStyle=z.above?"rgba(248,113,113,.75)":"rgba(74,222,128,.75)";x.setLineDash([6,4]);x.strokeRect(zx,zy,W-R-zx,zh);x.setLineDash([]);
   zoneLabels.push({x:10,y:zy+14,t:(z.above?"Kháng cự ":"Hỗ trợ ")+z.lo.toFixed(1)+"–"+z.hi.toFixed(1)+" · "+z.touch+" chạm",c:z.above?"#f87171":"#4ade80"})});
+ if(!L){x.fillStyle="#f5c542";x.font="bold 13px system-ui";x.fillText("WAIT · khung này chưa kẻ được trendline — chỉ hiện vùng hỗ trợ/kháng cự",10,22);
+  zoneLabels.forEach(z=>{x.fillStyle=z.c;x.font="bold 12px system-ui";x.fillText(z.t,z.x,Math.max(36,z.y))});return}
  if(p.entry){x.fillStyle="rgba(56,189,248,.14)";x.fillRect(ex,Y(p.entry+p.zone),W-R-ex,Math.abs(Y(p.entry-p.zone)-Y(p.entry+p.zone)));
   x.fillStyle="rgba(239,68,68,.16)";x.fillRect(ex,Math.min(Y(p.entry),Y(p.sl)),W-R-ex,Math.abs(Y(p.entry)-Y(p.sl)));
   if(p.tp){x.fillStyle="rgba(34,197,94,.16)";x.fillRect(ex,Math.min(Y(p.entry),Y(p.tp)),W-R-ex,Math.abs(Y(p.entry)-Y(p.tp)))}}
- x.strokeStyle="#38bdf8";x.lineWidth=2.5;x.beginPath();
- x.moveTo(X(L.a.i),Y(L.a.p));x.lineTo(W-R,Y(lineAt(L,start+slots-1)));x.stroke();x.lineWidth=1;
+ x.strokeStyle=weak?"#f59e0b":"#38bdf8";x.lineWidth=2.5;if(weak)x.setLineDash([8,5]);x.beginPath();
+ x.moveTo(X(L.a.i),Y(L.a.p));x.lineTo(W-R,Y(lineAt(L,start+slots-1)));x.stroke();x.setLineDash([]);x.lineWidth=1;
  var labels=zoneLabels;
- [L.a,L.b].forEach((s,idx)=>{x.fillStyle="#07090d";x.strokeStyle="#38bdf8";x.lineWidth=2.5;
+ [L.a,L.b].forEach((s,idx)=>{x.fillStyle="#07090d";x.strokeStyle=weak?"#f59e0b":"#38bdf8";x.lineWidth=2.5;
   x.beginPath();x.arc(X(s.i),Y(s.p),5,0,7);x.fill();x.stroke();x.lineWidth=1;
-  x.fillStyle="#38bdf8";x.beginPath();x.arc(X(s.i),Y(s.p),2,0,7);x.fill();
-  labels.push({x:Math.max(8,Math.min(X(s.i)+8,W-R-150)),y:Y(s.p)+(L.hi?-14:20),t:(idx?"Neo 2 ":"Neo 1 ")+s.p.toFixed(1)+" · "+fmtT(s.t),c:"#38bdf8"})});
+  x.fillStyle=weak?"#f59e0b":"#38bdf8";x.beginPath();x.arc(X(s.i),Y(s.p),2,0,7);x.fill();
+  labels.push({x:Math.max(8,Math.min(X(s.i)+8,W-R-150)),y:Y(s.p)+(L.hi?-14:20),t:(idx?"Neo 2 ":"Neo 1 ")+s.p.toFixed(1)+" · "+fmtT(s.t),c:weak?"#f59e0b":"#38bdf8"})});
  var mid=Math.floor((L.a.i+L.b.i)/2);
- labels.push({x:Math.max(8,Math.min(X(mid),W-R-190)),y:Y(lineAt(L,mid))+(L.hi?-16:24),t:"Trendline "+tf+" · "+L.touch+" chạm · xuyên thân "+L.body,c:"#38bdf8"});
+ labels.push({x:Math.max(8,Math.min(X(mid),W-R-260)),y:Y(lineAt(L,mid))+(L.hi?-16:24),t:weak?("Trendline tham khảo "+tf+" · chưa đạt chuẩn · WAIT · "+L.touch+" chạm · xuyên thân "+L.body):("Trendline "+tf+" · "+L.touch+" chạm · xuyên thân "+L.body),c:weak?"#f59e0b":"#38bdf8"});
  if(p.entry){[["Entry "+p.entry.toFixed(1),p.entry,"#e5e7eb"],["SL "+p.sl.toFixed(1),p.sl,"#f87171"]].concat(p.tp?[["TP "+p.tp.toFixed(1)+" · "+p.rr.toFixed(1)+"R",p.tp,"#4ade80"]]:[["WAIT · TP không hợp lệ",p.entry,"#f5c542"]]).forEach(z=>{
   x.strokeStyle=z[2];x.setLineDash([4,3]);x.beginPath();x.moveTo(ex,Y(z[1]));x.lineTo(W-R,Y(z[1]));x.stroke();x.setLineDash([]);
   labels.push({x:Math.max(8,Math.min(ex+4,W-R-118)),y:Y(z[1]),t:z[0],c:z[2]})})}
@@ -276,7 +301,7 @@ addEventListener("resize",draw);load();setInterval(load,60000);
     btn.onclick = function(){ alert(btn.title); };
     return;
   }
-  var regPromise = navigator.serviceWorker.register('sw.js?v=28-human').catch(function(){ return null; });
+  var regPromise = navigator.serviceWorker.register('sw.js?v=30-weakline').catch(function(){ return null; });
   function refresh(){
     if (Notification.permission === 'denied') {
       setBtn('🔕 Iris đang bị chặn thông báo', 'warn', 'Vào Cài đặt iPhone → Thông báo → Iris để cho phép lại.');
